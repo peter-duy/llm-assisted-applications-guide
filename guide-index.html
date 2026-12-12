@@ -1,0 +1,1701 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>LLM-Assisted Applications on ADE Environment — Interactive Guide</title>
+<style>
+:root{color-scheme:light;--navy:#0F2A44;--teal:#0E7C7B;--gold:#C9A227;--ink:#2B333B;--muted:#5A6B7B;--fill:#EAF0F6;--fill2:#F4F7FA;--line:#D8E0E8;--code-ink:#E6EDF4;--ease:cubic-bezier(.645,.045,.355,1);--bar:54px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.65 Calibri,"Segoe UI",system-ui,-apple-system,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit}button{cursor:pointer;touch-action:manipulation}
+a{color:var(--teal);text-underline-offset:.2em}
+h1,h2,h3,h4{color:var(--navy);line-height:1.2}
+h2{font-size:clamp(1.6rem,1.3rem+1.4vw,2rem);font-weight:700;margin:.1em 0 .35em}
+h3{font-size:1.22rem;font-weight:700;margin:1.5em 0 .35em}
+h4{font-size:1.02rem}
+p{margin:.55em 0}ul,ol{margin:.55em 0;padding-left:1.35em}li{margin:.35em 0}
+code{font-family:Consolas,ui-monospace,monospace;font-size:.86em;background:var(--fill2);border:1px solid var(--line);padding:.05em .35em}
+pre{background:var(--navy);color:var(--code-ink);padding:16px 18px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:Consolas,ui-monospace,monospace;font-size:.82rem;line-height:1.55;margin:14px 0}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}pre .cm{color:#9FB8CC}
+/* ---- top bar + collapsible sidebar ---- */
+.topbar{position:sticky;top:0;z-index:70;height:var(--bar);display:flex;align-items:center;gap:14px;padding:0 16px;background:#fff;border-bottom:1px solid var(--line)}
+#sidebarToggle{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:7px 14px;border:1px solid var(--line);background:#fff;color:var(--navy);font-weight:700}
+#sidebarToggle:hover{background:var(--fill2)}#sidebarToggle .chev{transition:transform .25s var(--ease);color:var(--teal);font-weight:700}
+body.sidebar-collapsed #sidebarToggle .chev{transform:rotate(180deg)}
+.topbar .where{font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .hint{margin-left:auto;color:var(--muted);font-size:.88rem;white-space:nowrap}
+.layout{display:flex;align-items:flex-start;justify-content:center;max-width:1180px;margin:0 auto}
+.toc{position:sticky;top:var(--bar);flex:0 0 258px;width:258px;height:calc(100dvh - var(--bar));overflow-y:auto;overflow-x:hidden;padding:26px 16px 40px 22px;background:#FBFCFD;border-right:1px solid var(--line);scrollbar-width:thin;transition:flex-basis .28s var(--ease),width .28s var(--ease),padding .28s var(--ease),opacity .2s var(--ease),transform .28s var(--ease)}
+.toc-title{font-weight:700;color:var(--navy);font-size:1rem;white-space:nowrap}.toc-sub{font-size:.85rem;color:var(--muted);margin:2px 0 18px}
+.toc a{display:flex;gap:10px;align-items:center;padding:8px 10px;color:var(--muted);text-decoration:none;font-size:.95rem;min-height:40px;white-space:nowrap}
+.toc a .n{font-size:.8rem;color:var(--teal);font-weight:700;min-width:22px;text-align:center;flex:none}
+.toc a:hover{background:var(--fill2);color:var(--navy)}
+.toc a.active{background:var(--fill);color:var(--navy);font-weight:700;box-shadow:inset 3px 0 0 var(--gold)}
+.toc-foot{margin-top:22px;padding:13px 15px;background:var(--fill);font-size:.87rem;color:var(--muted);line-height:1.55}
+.toc-foot b{color:var(--teal)}
+body.sidebar-collapsed .toc{flex-basis:0;width:0;padding-left:0;padding-right:0;border-right:0;opacity:0;visibility:hidden;transform:translateX(-16px);pointer-events:none}
+main{flex:1 1 auto;min-width:0;max-width:880px;margin:0;padding:0 40px 100px;transition:max-width .28s var(--ease)}
+body.sidebar-collapsed main{max-width:940px;margin:0 auto}
+section{scroll-margin-top:calc(var(--bar) + 18px);padding-top:54px;margin-top:54px;border-top:1px solid var(--line)}
+.scrim{display:none}
+/* ---- document primitives ---- */
+.phase-tag{display:block;font-weight:700;font-size:.82rem;color:var(--teal);text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px}
+.takeaway{font-size:1.08rem;color:var(--muted);margin:.2em 0 1em}
+.small{font-size:.92rem;color:var(--muted)}
+.grid2,.grid3{display:grid;gap:14px;margin:18px 0}.grid2{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:repeat(3,1fr)}
+.card{background:#fff;border:1px solid var(--line);padding:18px 20px}
+.card h3,.card h4{margin:0 0 5px}.card p,.card li{font-size:.97rem}.card ul{padding-left:1.15em}
+.callout{background:var(--fill);border-left:3px solid var(--teal);padding:16px 20px;margin:20px 0}
+.callout .ct{font-weight:700;color:var(--teal);margin-bottom:2px}
+.callout.warn{border-left-color:var(--gold)}.callout.warn .ct{color:#7A5B00}
+details.drawer{background:#fff;border:1px solid var(--line);margin:14px 0}
+details.drawer>summary{list-style:none;cursor:pointer;padding:14px 18px;font-weight:700;color:var(--navy);display:flex;gap:12px;align-items:center;min-height:50px}
+details.drawer>summary::-webkit-details-marker{display:none}
+details.drawer>summary::after{content:"+";display:inline-block;margin-left:auto;font-size:1.35rem;color:var(--teal);font-weight:400;transition:transform .2s var(--ease)}
+details.drawer[open]>summary::after{transform:rotate(45deg)}
+details.drawer>summary:hover{background:var(--fill2)}
+details.drawer[open]>summary{border-bottom:1px solid var(--line)}
+.drawer-body{padding:6px 18px 16px}
+.tag{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);white-space:nowrap}
+.checklist{list-style:none;padding-left:2px}.checklist li{padding-left:30px;position:relative;margin:.5em 0}
+.checklist li::before{content:"";position:absolute;left:0;top:.3em;width:14px;height:14px;border:2px solid var(--teal)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border:1px solid var(--navy);padding:10px 18px;font-weight:700;min-height:44px;text-decoration:none}
+.btn:hover{background:#17395c}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}.btn.ghost:hover{background:var(--fill2)}
+.btn.small-btn{padding:7px 14px;min-height:40px;font-size:.92rem}
+.btn:disabled{opacity:.4;cursor:not-allowed}.copy-row{display:flex;justify-content:flex-end;margin:10px 0 2px}
+.term{background:none;border:0;padding:0 1px;color:inherit;font:inherit;font-weight:700;border-bottom:2px dotted var(--teal)}
+.term:hover{background:var(--fill)}
+#tooltip{position:fixed;z-index:95;max-width:min(330px,calc(100vw - 32px));background:var(--navy);color:#fff;padding:15px 17px;box-shadow:0 14px 36px rgb(15 42 68/.28);opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .16s var(--ease),transform .16s var(--ease)}
+#tooltip.show{opacity:1;pointer-events:auto;transform:none}.tt-title{font-weight:700;margin-bottom:3px}.tt-body{font-size:.93rem;line-height:1.55;color:#DCE6EF}
+.tt-close{position:absolute;top:4px;right:6px;background:none;border:0;color:inherit;font-size:1.15rem;width:36px;height:36px}
+/* tables, as in the PDF */
+.doc-table,.mock-table,.play-table,.matrix{width:100%;border-collapse:collapse;font-size:.96rem;margin:16px 0}
+.doc-table th,.mock-table th,.play-table th,.matrix th{background:var(--navy);color:#fff;text-align:left;padding:10px 13px;font-weight:700}
+.doc-table td,.mock-table td,.play-table td,.matrix td{text-align:left;padding:10px 13px;border:1px solid var(--line);vertical-align:top}
+.doc-table tr:nth-child(even) td,.mock-table tr:nth-child(even) td,.play-table tr:nth-child(even) td,.matrix tr:nth-child(even) td{background:var(--fill2)}
+.doc-table td:first-child{font-weight:700;color:var(--navy);width:34%}
+.dep{color:var(--muted);font-style:italic}.soon{color:var(--teal);font-weight:700}
+/* cover, as in the PDF */
+.hero{padding-top:34px;scroll-margin-top:calc(var(--bar) + 18px)}
+.hero-card{background:var(--navy);border-bottom:3px solid var(--gold);color:#fff;text-align:center;padding:clamp(36px,6vw,58px) clamp(22px,5vw,52px)}
+.hero-card .kicker{font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.hero-card h1{color:#fff;font-size:clamp(2rem,1.5rem+2.6vw,2.9rem);font-weight:700;margin:.35em auto .3em;max-width:20ch}
+.hero-card .by{color:#C7D5E4;font-size:1.02rem;margin:.2em auto 1em;text-align:center}
+.hero-card p{color:#E6EDF4;max-width:62ch;margin-left:auto;margin-right:auto;text-align:left}
+.hero-card .term{border-bottom-color:var(--gold)}
+.stat-strip{display:grid;grid-template-columns:repeat(3,1fr);margin:22px 0 6px}
+.stat-strip div{background:var(--fill);text-align:center;padding:20px 14px 16px}
+.stat-strip div+div{border-left:2px solid #fff}
+.stat-strip b{display:block;color:var(--navy);font-size:1.85rem;line-height:1.1}
+.stat-strip span{color:var(--muted);font-size:.92rem;line-height:1.45;display:block;margin-top:6px}
+.roadmap{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:20px 0 4px}
+.roadmap a{background:var(--navy);color:#fff;text-decoration:none;text-align:center;padding:15px 5px 13px;min-height:44px}
+.roadmap a:nth-child(even){background:var(--teal)}
+.roadmap a:hover{opacity:.88}
+.roadmap .n{font-weight:700;font-size:.95rem}
+.roadmap b{display:block;font-size:.74rem;font-weight:400;line-height:1.35;margin-top:4px}
+.fig-note{text-align:center;font-style:italic;color:var(--muted);font-size:.92rem;margin:12px auto 4px;max-width:60ch}
+.loop-note{text-align:center;color:var(--muted);font-size:.95rem}.loop-note b{color:var(--navy)}
+/* anatomy */
+.anatomy{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin:18px 0}
+.anatomy .box{background:var(--fill2);border:1px solid var(--line);padding:16px 18px}
+.anatomy h4{margin:2px 0 4px}.anatomy .where{font-size:.72rem;letter-spacing:.1em;color:var(--teal);font-weight:700}
+.anatomy ul{font-size:.92rem;padding-left:1.1em;color:var(--muted)}.anatomy .arrow{display:grid;place-items:center;color:var(--teal);font-size:1.35rem;font-weight:700}
+/* mock stepper */
+.mock{border:1px solid var(--line);background:#fff;margin:18px 0}
+.mock-bar{background:var(--navy);color:#fff;padding:11px 16px;font-weight:700;font-size:.95rem}
+.mock-body{padding:20px;min-height:210px}
+.status-banner{padding:11px 15px;font-weight:700;margin-bottom:14px;font-size:.96rem}
+.status-banner.grey{background:var(--fill2);color:var(--muted);border:1px dashed var(--line)}
+.status-banner.amber{background:#F7ECD2;color:#6E5200}.status-banner.green{background:#E0F0EF;color:#0B5F5E}
+.mock-table,.play-table{font-size:.93rem;margin:10px 0}
+.badge{display:inline-block;padding:1px 10px;font-size:.82rem;font-weight:700;white-space:nowrap}
+.badge.amber{background:#F7ECD2;color:#6E5200}.badge.green{background:#E0F0EF;color:#0B5F5E}
+.email-toast{background:var(--fill);border-left:3px solid var(--teal);padding:13px 16px;margin-top:14px;font-size:.95rem}
+.stepper-ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.dots-nav{display:flex;gap:6px;margin-left:auto}
+.dots-nav button{width:40px;height:40px;border:1px solid var(--line);background:#fff;font-weight:700;color:var(--muted)}
+.dots-nav button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.step-caption{margin-top:12px}.step-caption b{color:var(--navy)}
+/* CRUD */
+.crud-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+.crud-card{background:#fff;border:1px solid var(--line);padding:17px 18px}
+.crud-card .letter{width:40px;height:40px;display:grid;place-items:center;font-weight:700;font-size:1.25rem;color:#fff;background:var(--navy);margin-bottom:10px}
+.crud-card h4{margin:0}.crud-card .sql{font-family:Consolas,monospace;font-size:.82rem;color:var(--teal);font-weight:700}
+.crud-card p{font-size:.93rem;color:var(--muted)}
+.play{background:#fff;border:1px solid var(--line);border-top:3px solid var(--navy);padding:22px;margin:20px 0}
+.play h3{margin-top:0}.play-form{display:grid;grid-template-columns:1fr 1fr 110px auto;gap:12px;margin:14px 0}
+.play-form label,.field-label{font-size:.85rem;font-weight:700;color:var(--navy);display:block;margin-bottom:5px}
+.play-form input,.play-form select,.search-input,.gloss-controls input,.gloss-controls select{width:100%;padding:10px 12px;border:1px solid #B9C6D2;background:#fff;color:var(--ink);min-height:44px;font-size:16px}
+.play-form .add-cell{align-self:end}
+.row-btn{border:1px solid var(--line);background:#fff;color:var(--navy);padding:6px 12px;font-weight:700;font-size:.86rem;min-height:37px;margin:2px 6px 2px 0}
+.row-btn:hover{background:var(--fill2)}
+.row-btn.validate{border-color:var(--teal);color:#0B5F5E}.row-btn.delete{color:var(--muted)}
+.row-btn.confirm{background:#8C2B1F;border-color:#8C2B1F;color:#fff}
+.sql-log{background:var(--navy);color:var(--code-ink);padding:15px 17px;margin-top:16px;font-family:Consolas,monospace;font-size:.82rem;line-height:1.6;max-height:230px;overflow-y:auto}
+.sql-log .log-title{color:#E3C766;font-weight:700}.sql-log .plain{color:#BFE3E2;font-family:Calibri,"Segoe UI",sans-serif;font-size:.9rem}
+.sql-log div{margin:6px 0;word-break:break-word}.empty-row td{color:var(--muted);text-align:center;padding:20px}
+/* tabs, explorer, ladder, glossary, triage */
+.tab-row{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.tab-row button{border:1px solid var(--line);background:#fff;color:var(--muted);padding:9px 16px;font-weight:700;min-height:43px;font-size:.94rem}
+.tab-row button:hover{background:var(--fill2);color:var(--navy)}
+.tab-row button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.tab-panel{background:#fff;border:1px solid var(--line);padding:20px 22px;margin-top:14px}
+.tab-panel blockquote{margin:0 0 12px;padding:13px 16px;background:var(--fill);font-style:italic}
+.tab-panel .prevents{margin-top:12px;padding:11px 15px;background:var(--fill2);border-left:3px solid var(--gold);font-size:.95rem}
+.explorer{display:grid;grid-template-columns:290px 1fr;gap:16px;margin:18px 0}
+.tree{background:var(--navy);color:var(--code-ink);padding:16px 10px;font-family:Consolas,monospace;font-size:.85rem}
+.tree .root{padding:4px 10px;color:#9FB8CC;font-weight:700}
+.tree button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--code-ink);padding:8px 10px;font-family:inherit;font-size:.85rem;min-height:38px;white-space:pre}
+.tree button:hover{background:rgb(255 255 255/.08)}.tree button.on{background:var(--gold);color:var(--navy);font-weight:700}
+.file-panel{background:#fff;border:1px solid var(--line);padding:20px 22px}
+.file-panel h4{margin:2px 0 6px;font-family:Consolas,monospace}.file-panel .role{color:var(--teal);font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.09em}
+.file-panel .never{color:#7A5B00;font-weight:700}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.ladder button{border:1px solid var(--line);background:#fff;padding:15px 14px;text-align:left;color:var(--ink);min-height:44px}
+.ladder button:hover{background:var(--fill2)}
+.ladder .w{font-weight:700;color:var(--teal);font-size:.76rem;letter-spacing:.09em}
+.ladder b{display:block;color:var(--navy);font-size:1.05rem}.ladder span.d{font-size:.87rem;color:var(--muted);line-height:1.45;display:block}
+.ladder button.on{border-color:var(--navy);background:var(--fill);box-shadow:inset 0 3px 0 var(--gold)}
+.matrix td.verdict{font-weight:700;white-space:nowrap}.matrix .yes{color:#0B5F5E}.matrix .no{color:var(--muted)}
+.gloss-controls{display:grid;grid-template-columns:1fr 210px;gap:12px;margin:16px 0}
+.gloss-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gloss-item{background:#fff;border:1px solid var(--line);padding:15px 17px}
+.gloss-item h4{margin:1px 0 2px}.gloss-item .cat{font-size:.72rem;color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:.09em}
+.gloss-item p{font-size:.94rem;color:var(--muted);margin:.3em 0 0}.gloss-item[hidden]{display:none}
+.triage{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}
+.triage div{background:#fff;border:1px solid var(--line);border-top:3px solid var(--navy);padding:16px 18px}
+.triage .t2{border-top-color:var(--gold)}.triage .t3{border-top-color:var(--teal)}
+.triage h4{margin:0 0 4px}.triage p{font-size:.94rem;color:var(--muted)}
+/* ---- hands-on walkthrough: drawn mock-UI pictures ---- */
+.walk{margin:22px 0 0}
+.wstep{display:grid;grid-template-columns:52px 1fr;gap:6px 18px;padding:30px 0;border-top:1px solid var(--line)}
+.wstep:first-child{border-top:0;padding-top:8px}
+.wnum{width:42px;height:42px;background:var(--navy);color:#fff;font-weight:700;font-size:1.1rem;display:grid;place-items:center}
+.wstep h3{margin:6px 0 4px}
+.wstep p{margin:.3em 0}
+.wbody{min-width:0}
+figure.shot{margin:16px 0 4px}
+.shot-frame{border:1px solid #B9C6D2;background:#fff}
+.shot-frame figcaption,.shot figcaption{font-style:italic;color:var(--muted);font-size:.9rem;text-align:center;margin-top:9px}
+.win-bar{display:flex;align-items:center;gap:8px;background:var(--fill);border-bottom:1px solid var(--line);padding:9px 13px}
+.win-dot{width:11px;height:11px;border-radius:50%;background:#B9C6D2;flex:none}
+.win-dot:first-child{background:var(--gold)}.win-dot:nth-child(2){background:var(--teal)}
+.win-url{flex:1;min-width:0;background:#fff;border:1px solid var(--line);color:var(--muted);font-size:.85rem;padding:5px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win-body{padding:20px}
+.win-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.win-head b{color:var(--navy);font-size:1.05rem}
+.win-head .spacer{margin-left:auto}
+.mock-btn{display:inline-block;padding:8px 16px;border:1px solid #B9C6D2;background:#fff;color:var(--navy);font-weight:700;font-size:.92rem;line-height:1.3}
+.mock-btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.mock-btn.teal{background:var(--teal);border-color:var(--teal);color:#fff}
+.mock-btn.green{background:#1E7A34;border-color:#1E7A34;color:#fff}
+.mock-btn.stop{background:#8C2B1F;border-color:#8C2B1F;color:#fff}
+.hl{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--gold)}
+.click-tag{display:inline-block;background:var(--gold);color:var(--navy);font-weight:700;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;margin-left:10px;vertical-align:middle;white-space:nowrap}
+.mock-field{margin:0 0 12px}
+.mock-field label{display:block;font-size:.82rem;font-weight:700;color:var(--navy);margin-bottom:4px}
+.mock-input{border:1px solid #B9C6D2;background:#fff;padding:8px 12px;color:var(--muted);font-size:.92rem;min-height:40px}
+.mock-input b{color:var(--ink)}
+.mock-row{display:flex;gap:12px;flex-wrap:wrap}.mock-row>*{flex:1 1 150px}
+.signin-box{max-width:340px;margin:8px auto;border:1px solid var(--line);padding:20px}
+.signin-box h4{margin:0 0 14px;text-align:center}
+.session-row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);padding:12px 15px;margin-top:10px;background:#fff;flex-wrap:wrap}
+.session-row .dot{width:10px;height:10px;border-radius:50%;background:var(--teal);flex:none}
+.session-row small{color:var(--muted)}
+.ide-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 16px}
+.ide-tile{border:1px solid var(--line);background:var(--fill2);padding:15px 10px;text-align:center;color:var(--muted);font-size:.9rem}
+.ide-tile .glyph{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 8px;background:#fff;border:1px solid var(--line);font-weight:700;color:var(--muted);font-size:1.05rem}
+.ide-tile.picked{background:var(--fill);color:var(--navy);font-weight:700}
+.ide-tile.picked .glyph{background:var(--navy);color:#fff;border-color:var(--navy)}
+.menu-mock{display:grid;grid-template-columns:230px 1fr;gap:0;border:1px solid var(--line)}
+.menu-list{background:var(--fill2);border-right:1px solid var(--line);padding:12px 0;font-size:.92rem}
+.menu-list div{padding:7px 16px;color:var(--muted)}
+.menu-list .menu-head{font-weight:700;color:var(--navy);border-bottom:1px solid var(--line);margin-bottom:6px}
+.menu-list .pick{background:var(--fill);color:var(--navy);font-weight:700;box-shadow:inset 3px 0 0 var(--gold)}
+.menu-pane{padding:18px 20px}
+.check-line{display:flex;gap:10px;align-items:flex-start;margin:9px 0;font-size:.95rem}
+.check-box{flex:none;width:18px;height:18px;border:2px solid var(--teal);display:grid;place-items:center;color:var(--teal);font-weight:700;font-size:.8rem;line-height:1;margin-top:2px}
+.panes{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto auto}
+.pane{border:1px solid var(--line);margin:-.5px;min-width:0;background:#fff}
+.pane-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--fill);border-bottom:1px solid var(--line);padding:7px 11px;font-size:.84rem;font-weight:700;color:var(--navy)}
+.pane-bar .tab{background:#fff;border:1px solid var(--line);padding:3px 10px;font-weight:400;color:var(--muted)}
+.pane-bar .tab.on{color:var(--navy);font-weight:700;border-bottom:2px solid var(--gold)}
+.pane-body{padding:13px 15px;font-size:.9rem}
+.pane-body ul{margin:0;padding-left:1.15em}
+.file-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.file-tools .mock-btn{padding:5px 11px;font-size:.85rem}
+.tree-mini{background:var(--navy);color:var(--code-ink);font-family:Consolas,ui-monospace,monospace;font-size:.84rem;line-height:1.75;padding:14px 18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tree-mini .dir{color:#E3C766;font-weight:700}.tree-mini .cm{color:#9FB8CC}
+.code-mock{background:var(--navy);color:var(--code-ink);font-family:Consolas,ui-monospace,monospace;font-size:.84rem;line-height:1.7;padding:14px 18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.code-mock .cm{color:#9FB8CC}.code-mock .prompt{color:#E3C766;font-weight:700}
+.app-preview{border:1px solid var(--line)}
+.app-preview .app-head{background:var(--navy);color:#fff;font-weight:700;padding:11px 15px}
+.app-preview .app-body{padding:15px}
+.vars-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border:1px solid var(--line);padding:10px 13px;margin-top:9px;background:#fff}
+.vars-row code{flex:1 1 170px}
+.vars-row .masked{color:var(--muted);letter-spacing:.15em}
+/* pgAdmin object tree + CRUD verb strip (Postgres hands-on) */
+.pg-tree{font-size:.94rem;line-height:1.5}
+.pg-tree div{padding:5px 10px;color:var(--muted);overflow-wrap:anywhere}
+.pg-tree .node{color:var(--navy);font-weight:700}
+.pg-tree .pick{background:var(--fill);color:var(--navy);font-weight:700;box-shadow:inset 3px 0 0 var(--gold)}
+.verb-row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.verb-row .arrow{color:var(--teal);font-weight:700}
+/* mobile: sidebar becomes an overlay drawer */
+@media(max-width:960px){
+  .topbar .hint{display:none}
+  main{padding:0 18px 84px}section{padding-top:42px;margin-top:42px}
+  .toc{position:fixed;top:var(--bar);left:0;z-index:80;width:min(300px,86vw);flex:none;background:#fff;box-shadow:0 14px 36px rgb(15 42 68/.2);transform:translateX(0);visibility:visible;transition:transform .28s var(--ease),visibility 0s}
+  body.sidebar-collapsed .toc{width:min(300px,86vw);padding:26px 16px 40px 22px;border-right:1px solid var(--line);opacity:1;transform:translateX(-106%);visibility:hidden;pointer-events:none;transition:transform .28s var(--ease),visibility 0s linear .28s}
+  .toc{opacity:1;visibility:visible;pointer-events:auto}
+  main{margin:0 auto}
+  .scrim{display:block;position:fixed;inset:var(--bar) 0 0 0;z-index:75;background:rgb(15 42 68/.45);opacity:1;transition:opacity .25s var(--ease)}
+  body.sidebar-collapsed .scrim{opacity:0;pointer-events:none}
+  .roadmap{grid-template-columns:repeat(3,1fr)}.roadmap a:last-child{grid-column:span 3}
+  .stat-strip b{font-size:1.45rem}.stat-strip span{font-size:.84rem}
+  .anatomy{grid-template-columns:1fr}.anatomy .arrow{transform:rotate(90deg)}
+  .crud-grid{grid-template-columns:1fr 1fr}.grid2,.grid3,.triage,.gloss-grid{grid-template-columns:1fr}
+  .play-form{grid-template-columns:1fr 1fr}.explorer{grid-template-columns:1fr}
+  .ladder{grid-template-columns:1fr 1fr}
+  .gloss-controls{grid-template-columns:1fr}.play{padding:17px 15px}.mock-body{padding:16px}
+  .play-table{table-layout:fixed;font-size:.84rem}.play-table th,.play-table td{padding:8px 5px;overflow-wrap:anywhere}
+  .play-table th{font-size:.7rem}.play-table .badge{font-size:.72rem;padding:1px 6px;white-space:normal}
+  .play-table th:nth-child(1),.play-table td:nth-child(1),.play-table th:nth-child(2),.play-table td:nth-child(2){display:none}
+  .row-btn{display:block;margin:0 0 6px;padding:6px 8px;font-size:.8rem}
+  .mock-table{table-layout:fixed;font-size:.85rem}
+  .mock-table th:nth-child(1){width:27%}.mock-table th:nth-child(2){width:27%}.mock-table th:nth-child(3){width:16%}.mock-table th,.mock-table td{overflow-wrap:anywhere;padding:8px 6px}
+  .mock-table .badge{font-size:.72rem;padding:1px 6px;white-space:normal}
+  .doc-table{font-size:.9rem}.doc-table th,.doc-table td{padding:9px 10px}
+  pre{font-size:.76rem;padding:13px 14px}
+  .wstep{grid-template-columns:38px 1fr;gap:4px 12px;padding:24px 0}
+  .wnum{width:36px;height:36px;font-size:1rem}
+  .win-body{padding:15px}.menu-pane{padding:15px}
+  .ide-tiles{grid-template-columns:1fr 1fr}
+  .menu-mock{grid-template-columns:1fr}
+  .menu-list{border-right:0;border-bottom:1px solid var(--line)}
+  .panes{grid-template-columns:1fr}
+  .click-tag{margin-left:0;margin-top:8px}
+  .tree-mini,.code-mock{font-size:.78rem;padding:12px 13px}
+}
+@media print{
+  .toc,.topbar,.scrim,.stepper-ctrl,.copy-row,.tab-row,.gloss-controls{display:none!important}
+  .layout{display:block}main{max-width:none;padding:0}
+  body{font-size:11.5pt}section{padding-top:20px;margin-top:20px}
+  .card,details.drawer,.play,.mock{break-inside:avoid}
+  .drawer-body{display:block!important}details.drawer>summary::after{display:none}
+  .wstep,figure.shot{break-inside:avoid}
+  .hero-card,.roadmap a,.doc-table th,.mock-table th,.play-table th,.matrix th,pre,.tree,.sql-log,.wnum,.tree-mini,.code-mock,.app-preview .app-head,.click-tag{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  a{color:var(--navy);text-decoration:none}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button id="sidebarToggle" type="button" aria-expanded="true" aria-controls="sidebar" aria-label="Hide contents sidebar">
+    <span aria-hidden="true">☰</span><span id="sidebarToggleLabel">Hide contents</span><span class="chev" aria-hidden="true">‹</span>
+  </button>
+  <span class="where" id="topbarWhere">Start here</span>
+  <span class="hint"><span style="border-bottom:2px dotted var(--gold);font-weight:700">Dotted words</span> tap for a definition · drawers hold the depth</span>
+</header>
+<div class="layout">
+<aside class="toc" id="sidebar" aria-label="Guide contents">
+  <div class="toc-title">LLM-Assisted Applications</div>
+  <div class="toc-sub">First client call → published app</div>
+  <nav id="tocNav">
+    <a href="#start" title="Start here"><span class="n">00</span><span class="label">Start here</span></a>
+    <a href="#map" title="The whole journey"><span class="n" aria-hidden="true"></span><span class="label">The whole journey</span></a>
+    <a href="#discovery" title="Discovery"><span class="n">01</span><span class="label">Discovery</span></a>
+    <a href="#architecture" title="Architecture &amp; context"><span class="n">02</span><span class="label">Architecture &amp; context</span></a>
+    <a href="#prompt" title="Anatomy of the first prompt"><span class="n">03</span><span class="label">First prompt</span></a>
+    <a href="#crud" title="CRUD, hands-on"><span class="n">04</span><span class="label">CRUD, hands-on</span></a>
+    <a href="#modules" title="Modules"><span class="n">05</span><span class="label">Modules, not monoliths</span></a>
+    <a href="#users" title="User management"><span class="n">06</span><span class="label">Who can do what</span></a>
+    <a href="#database" title="Database"><span class="n">07</span><span class="label">Database connections</span></a>
+    <a href="#backend" title="Back end"><span class="n">08</span><span class="label">Back-end habits</span></a>
+    <a href="#frontend" title="Front end"><span class="n">09</span><span class="label">Front-end polish</span></a>
+    <a href="#testing" title="Testing"><span class="n">10</span><span class="label">Test, demo, fix</span></a>
+    <a href="#release" title="Publishing"><span class="n">11</span><span class="label">Review &amp; publish</span></a>
+    <a href="#glossary" title="Glossary"><span class="n">12</span><span class="label">Glossary</span></a>
+    <a href="#cheat" title="Cheat sheet"><span class="n">13</span><span class="label">Cheat sheet</span></a>
+    <a href="#hands-on" title="Hands-on: Posit Workbench"><span class="n">14</span><span class="label">Hands-on: Workbench</span></a>
+    <a href="#postgres" title="Hands-on: Postgres setup"><span class="n">15</span><span class="label">Hands-on: Postgres</span></a>
+  </nav>
+  <div class="toc-foot"><b>How to read:</b> skim the bold lines and bullets. Open a drawer only when you want the depth.</div>
+</aside>
+<div class="scrim" id="scrim" aria-hidden="true"></div>
+<main>
+<header class="hero" id="start">
+  <div class="hero-card">
+    <div class="kicker">Comprehensive Guide for Publishing</div>
+    <h1>LLM-Assisted Applications on ADE Environment</h1>
+    <p class="by">By Kevin Duy, Clarity Innovations IC2 Developer<br>for U.S. Super Intelligence Office (SIO)</p>
+    <p>Build a client app end to end — first call to published on Posit Connect. Written for you if you’ve sat in on the work but never built your own <button class="term" data-term="CRUD" data-def="Create, Read, Update, Delete — the four things any data app does to records. Hands-on playground in section 04.">CRUD</button> app or split one into <button class="term" data-term="Module" data-def="A self-contained piece of an app — its own UI + server functions — plugged in like a LEGO brick. One per feature.">modules</button>.</p>
+  </div>
+  <div class="stat-strip" aria-label="Guide at a glance">
+    <div><b>7</b><span>phases, discovery<br>to publishing</span></div>
+    <div><b>1</b><span>running example:<br>the one-stop shop</span></div>
+    <div><b>CRUD</b><span>create, read,<br>update, delete</span></div>
+  </div>
+  <nav class="roadmap" aria-label="The seven phases">
+    <a href="#discovery"><span class="n">01</span><b>Discovery</b></a>
+    <a href="#architecture"><span class="n">02</span><b>Architecture</b></a>
+    <a href="#crud"><span class="n">03</span><b>Development</b></a>
+    <a href="#testing"><span class="n">04</span><b>Testing</b></a>
+    <a href="#release"><span class="n">05</span><b>Peer-Review</b></a>
+    <a href="#release"><span class="n">06</span><b>User Guides</b></a>
+    <a href="#release"><span class="n">07</span><b>Publishing</b></a>
+  </nav>
+  <h3>Tech Stack</h3>
+  <table class="doc-table">
+    <tr><th>Layer</th><th>Tools</th></tr>
+    <tr><td>Front-End</td><td>R Shiny · Streamlit <span class="dep">[Deprecated]</span> · React <span class="soon">[Coming Soon]</span></td></tr>
+    <tr><td>Backend</td><td>Tidyverse · RPostgres · Bslib · Shiny</td></tr>
+    <tr><td>UI Wrapper</td><td>HTML · CSS</td></tr>
+    <tr><td>Database + Hosting</td><td>Postgres / PgAdmin · Posit Connect</td></tr>
+  </table>
+  <p class="small">Plain version: <b>Shiny</b> turns R into a web app. <b>bslib</b> = layout pieces. <b>tidyverse</b> = data cleaning. <b>Postgres</b> = the memory. <b>PgAdmin</b> = the window into it.</p>
+</header>
+
+<section id="map">
+  <span class="phase-tag">The whole journey</span>
+  <h2>Seven phases. Don’t skip the slow ones.</h2>
+  <p class="takeaway">An hour of clarity in phase 1 saves a week of rebuilding in phase 4.</p>
+  <table class="doc-table">
+    <tr><th>Phase</th><th>What happens</th></tr>
+    <tr><td>1. Discovery and Communication</td><td>Gathering requirements · Understanding processes · Initiating innovation and ideas</td></tr>
+    <tr><td>2. Architecture</td><td>Context Preparation · Model Selection · Prompt Generation · Prompt Engineering</td></tr>
+    <tr><td>3. Development</td><td>Modularizing the Product · [Optional] User Management · Database Management/Connections · Back-End functionality · Front-End Curation</td></tr>
+    <tr><td>4. Testing Phase</td><td>Demo to the customer for Feedback · Adjustments based on Feedback · Debugging/Full-proofing the application</td></tr>
+    <tr><td>5. Peer-Review</td><td>A fellow developer audits security, code hygiene, and the cold-start user experience.</td></tr>
+    <tr><td>6. Creating User Guides</td><td>In-app help plus a role-based standalone guide.</td></tr>
+    <tr><td>7. Publishing</td><td>Posit Connect production deployment and IOC handoff.</td></tr>
+  </table>
+  <p class="loop-note">Only phase 4 loops: <b>demo → feedback → fix → demo again.</b></p>
+  <div class="callout thread"><div class="ct">The running example</div>
+    <p>Client downloads Excel → hand-cleans it → emails it for validation → builds pivot tables. We replace that chain with <b>one app</b>: upload → auto-clean → Postgres → validator email → dashboard updates only after approval.</p></div>
+  <h3>Every app is three places talking</h3>
+  <p>When something breaks, ask first: <i>which of the three is it?</i></p>
+  <div class="anatomy">
+    <div class="box"><div class="where">IN THE BROWSER</div><h4>Front end</h4><ul><li>What users see + click</li><li><code>ui.R</code> + <code>www/styles.css</code></li><li>Never trusted</li></ul></div>
+    <div class="arrow" aria-hidden="true">⇄</div>
+    <div class="box server"><div class="where">ON POSIT CONNECT</div><h4>Back end</h4><ul><li>The invisible engine</li><li><code>server.R</code> + modules</li><li>Cleaning, reactivity, email</li></ul></div>
+    <div class="arrow" aria-hidden="true">⇄</div>
+    <div class="box db"><div class="where">IN POSTGRES</div><h4>Database</h4><ul><li>The memory</li><li>Survives restarts</li><li>Shared by all users</li></ul></div>
+  </div>
+  <p class="small"><b>Beginner trap:</b> storing data in a local CSV. Works solo, breaks the moment two users open the app. Shared data → Postgres.</p>
+</section>
+
+<section id="discovery">
+  <span class="phase-tag">Phase 01 · Discovery</span>
+  <h2>Understand the job before you promise the app</h2>
+  <p class="takeaway">Written requirements are how you stop <button class="term" data-term="Scope creep" data-def="The project quietly growing — 'while you're at it, could it also…' — past the agreement. A written scope lets you say 'that's phase 2' without an argument.">scope creep</button> — and reach <button class="term" data-term="IOC" data-def="Initial Operating Capability — officially live, used for real work, not just demos.">IOC</button>.</p>
+  <div class="grid3">
+    <div class="card"><h4>2–3 client calls</h4><p>Record + transcribe. Let Copilot turn transcripts into formal docs.</p></div>
+    <div class="card"><h4>Whiteboard it</h4><p><button class="term" data-term="Wireframe" data-def="A rough sketch of each screen — boxes and labels, no polish. Cheaper to argue over a sketch than a finished app.">Wireframe</button> every screen. Client approves or declines before code exists.</p></div>
+    <div class="card"><h4>Pin down three things</h4><p>The team + needs + process. The proposed solution + scope. The approved mock-ups.</p></div>
+  </div>
+  <h3>Ask about the process, not the charts</h3>
+  <ul>
+    <li>Who manages this data? Where does it come from?</li>
+    <li>Who validates it? Who gets briefed?</li>
+    <li>What access will you need? <span class="small">(This is where projects quietly die if found late.)</span></li>
+  </ul>
+  <p>Your job: help non-technical <button class="term" data-term="Subject-matter expert (SME)" data-def="Knows the mission and data cold, not the technology. They know what 'validated' means; you build the button.">SMEs</button> cut friction — and spot automations they didn’t know to ask for.</p>
+  <details class="drawer"><summary><span class="tag">Example</span> The PowerBI rescue</summary><div class="drawer-body">
+    <p>Client is losing PowerBI licensing. They need <b>5 specific graphs</b> rebuilt.</p>
+    <p>What made it tractable: a countable list, a reason, and a must-have vs. nice-to-have line. That’s your <button class="term" data-term="MVP" data-def="Minimum Viable Product — the smallest version that's genuinely useful. Here: the 5 graphs, working.">MVP</button>.</p></div></details>
+  <details class="drawer"><summary><span class="tag">Example</span> The spreadsheet, discovered</summary><div class="drawer-body">
+    <p>Answers come back: download → clean → send for validation → brief metrics.</p>
+    <p>So propose the one-stop shop: upload auto-cleans into Postgres, shows “Updated as of [date]” + “Status: Un/validated”, emails validators via <button class="term" data-term="SMTP" data-def="Simple Mail Transfer Protocol — how programs send email. Use the enterprise template; don't invent Gmail/SendGrid code that will be blocked.">SMTP</button>, and a refresh button updates visuals only after approval.</p></div></details>
+  <div class="callout warn"><div class="ct">Know when to decline</div>
+    <p>Custom <button class="term" data-term="API" data-def="A defined doorway one program uses to ask another for data. A project-stopper when it needs tokens or access you don't have.">API</button>? <button class="term" data-term="PII" data-def="Personally Identifiable Information — anything identifying a person. Raises the access and sharing bar for the whole project.">PII</button>? Vendor tokens you can’t get? Say so in discovery. Week six is a failure; day one is professionalism.</p></div>
+</section>
+
+<section id="architecture">
+  <span class="phase-tag">Phase 02 · Architecture</span>
+  <h2>Context is king</h2>
+  <p class="takeaway">No parameters, no guidelines, no good output. The LLM is no different from you.</p>
+  <h3>Prepare the <button class="term" data-term="Context" data-def="Everything the model knows about your project in this chat. Models don't remember yesterday — context is the memory you hand them.">context</button></h3>
+  <ol>
+    <li>Get the <b>real Excel file</b> — not a description of it.</li>
+    <li>Top model reads its structure: columns, types.</li>
+    <li>Say what the data means. Which columns matter.</li>
+    <li>Say what you’re building: visuals, validation, email flow.</li>
+    <li>Say the environment: IDE, language, UI framework, Postgres.</li>
+  </ol>
+  <h3>Pick the model</h3>
+  <ul>
+    <li><b>Highest model</b> for architecture + code. <span class="small">(As of 12/11/2026: Claude Fable 5.2, GPT-6.2 Astra, Gemini 4 Neon — author uses Gemini.)</span></li>
+    <li>Quick model for quick questions (“how do I make a <button class="term" data-term="Reactive value" data-def="A value Shiny watches. When it changes, everything depending on it re-runs. The heart of how Shiny feels alive.">reactive value</button>?”).</li>
+    <li><b>One chat holds all project context.</b> Don’t scatter it.</li>
+    <li>Copilot for Outlook/Teams context: recaps, reminders, clarification.</li>
+  </ul>
+  <div class="callout rule"><div class="ct">Before you prompt, know the build</div>
+    <p>“Build me an app to make this easier” gets you generic snippets. You must know the process, the stack, and how you’d build it <b>without</b> the LLM. The model accelerates a road you already know.</p></div>
+  <details class="drawer"><summary><span class="tag">Example</span> The full first prompt (copyable)</summary><div class="drawer-body">
+    <div class="copy-row"><button class="btn ghost small-btn" data-copy="fullPrompt" type="button">Copy this prompt</button></div>
+<pre id="fullPrompt"><code>Goal: A one-stop shop application for the client to use in order to
+replace a tedious data visualization process.
+
+Current process: Client downloads Excel file from third-party site,
+deletes columns and formats it, sends it to other team for validation
+via a new column titled "Validated" with Y/N. The client then
+downloads and runs analysis on the excel via formulas and pivot
+tables and potential graphs.
+
+Parameters:
+- CRUD application
+- R Shiny front-end with the use of custom HTML/CSS/JS to match
+  [insert UI style such as liquid glass].
+- R Shiny back-end for data cleaning
+- Postgres table containing appropriate data
+- Deploying on POSIT Connect
+- Enterprise-specific SMTP code template.
+
+Deliverable: A working CRUD application with an opening page and
+modal containing appropriate information. The user should be able to
+insert an excel sheet, have it reformatted into the database, shown
+on a new sharable page and submission button to send out for
+validation. The other team would open the link to that page only
+(user-locked) to validate the data. Once validated the email shoots
+back to the client in which they can click "Update Dashboard" to
+update the visuals with the new data.
+
+We need to prioritize building all these fully functional
+applications and we will worry about the front-end after. Please
+ensure modularization of the code, send the required folder
+structure and employ good coding practices to meet operational
+standards. Once finished, please explain how to use the application
+with insights to what the structure of the code and the packages
+used are.</code></pre>
+    <p class="small">Then have the model return it as <b>Markdown</b> and re-feed it. Headings + bullets keep rules, context, and examples separated — and it’s leaner on your <button class="term" data-term="Token budget" data-def="Models read/write in tokens with a per-response limit. Spend them on database logic, not decorative CSS.">token budget</button> than raw HTML.</p></div></details>
+</section>
+
+<section id="prompt">
+  <span class="phase-tag">Phase 02 · Architecture</span>
+  <h2>The first prompt, piece by piece</h2>
+  <p class="takeaway">Seven blocks. Each one blocks a specific failure. Tap through them:</p>
+  <div class="tab-row" id="promptTabs" role="tablist" aria-label="Prompt sections"></div>
+  <div class="tab-panel" id="promptPanel" role="tabpanel"></div>
+  <h3>Prompt moves that earn their keep</h3>
+  <p>Prompt engineering is <button class="term" data-term="Feature engineering" data-def="In ML: crafting the inputs a model learns from, because better inputs beat a fancier model. Same here — better prompts beat re-rolling.">feature engineering</button> for instructions. Proven ones:</p>
+  <details class="drawer"><summary><span class="tag">Playbook</span> Copy these prompts</summary><div class="drawer-body">
+    <ul>
+      <li><b>“This is an official government application leadership will see…”</b> → professional UI. No liquid glass in the briefing room.</li>
+      <li><b>“UI audit: list 5 necessary changes.”</b> Run 3–4×, until suggestions turn useless. That’s done.</li>
+      <li><b>“Functional audit: list 5 necessary changes for users.”</b> Same loop.</li>
+      <li><b>“You are a principal engineer of 20 years…”</b> Probably does nothing. Cheap insurance anyway.</li>
+      <li>Use the client’s real titles. <code>logo.png</code> = app logo. <code>header.png</code> = tab icon.</li>
+    </ul></div></details>
+  <p><b>The audit loop:</b> audit → fix 5 → audit → fix → suggestions get trivial → <b>stop.</b> You’ll reuse it for security in section 10.</p>
+</section>
+
+<section id="crud">
+  <span class="phase-tag">Phase 03 · Development</span>
+  <h2>CRUD: the four verbs under everything</h2>
+  <p class="takeaway">Upload creates. Tables read. Validate updates. Cleanup deletes.</p>
+  <div class="crud-grid">
+    <div class="crud-card c"><div class="letter">C</div><h4>Create</h4><div class="sql">INSERT INTO …</div><p>Excel upload → new rows in Postgres.</p></div>
+    <div class="crud-card r"><div class="letter">R</div><h4>Read</h4><div class="sql">SELECT … FROM …</div><p>Validation table. Dashboard charts.</p></div>
+    <div class="crud-card u"><div class="letter">U</div><h4>Update</h4><div class="sql">UPDATE … SET …</div><p>“Validate” flips status + who + when.</p></div>
+    <div class="crud-card d"><div class="letter">D</div><h4>Delete</h4><div class="sql">DELETE FROM …</div><p>Admin removes a botched upload.</p></div>
+  </div>
+  <div class="play" id="crudPlay">
+    <h3>Try it — a miniature of the real app</h3>
+    <p class="small">Add, search, validate, delete. Watch the SQL log: that’s almost word-for-word what your R code sends Postgres.</p>
+    <form class="play-form" id="addForm">
+      <div><label for="fDivision">Division</label>
+        <select id="fDivision"><option>Operations</option><option>Logistics</option><option>Intelligence</option><option>Support</option></select></div>
+      <div><label for="fMetric">Metric name</label>
+        <input id="fMetric" type="text" placeholder="e.g. Reports filed" required maxlength="40"></div>
+      <div><label for="fValue">Value</label>
+        <input id="fValue" type="number" inputmode="numeric" placeholder="0" required min="0" max="99999"></div>
+      <div class="add-cell"><button class="btn" type="submit">＋ Create</button></div>
+    </form>
+    <label class="field-label" for="fSearch">Read — filter (a SELECT with WHERE)</label>
+    <input class="search-input" id="fSearch" type="search" placeholder="Filter by division, metric, or status…">
+    <table class="play-table" aria-label="Simulated records table" style="margin-top:13px">
+      <thead><tr><th>batch_id</th><th>Division</th><th>Metric</th><th>Value</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="playBody"></tbody>
+    </table>
+    <div class="sql-log" id="sqlLog" aria-live="polite"><div class="log-title">— SQL sent to Postgres —</div></div>
+    <p style="margin-top:13px"><button class="btn ghost small-btn" id="playReset" type="button">Reset the table</button></p>
+  </div>
+  <h3>Now the whole journey in the app</h3>
+  <p>A <button class="term" data-term="State machine" data-def="Always in one named state (Unvalidated, Validated…), moving only via defined clicks. Naming states stops unvalidated data leaking into executive visuals.">state machine</button>: data has a status, only specific clicks move it. Step through:</p>
+  <div class="mock" aria-label="Simulated application walkthrough">
+    <div class="mock-bar">SIO Operational Metrics Portal</div>
+    <div class="mock-body" id="mockBody"></div>
+  </div>
+  <p class="step-caption" id="stepCaption" aria-live="polite"></p>
+  <div class="stepper-ctrl">
+    <button class="btn ghost small-btn" id="stepBack" type="button">← Back</button>
+    <button class="btn small-btn" id="stepNext" type="button">Next step →</button>
+    <div class="dots-nav" id="stepDots" aria-label="Jump to step"></div>
+  </div>
+</section>
+
+<section id="modules">
+  <span class="phase-tag">Phase 03 · Development</span>
+  <h2>Modules, not monoliths</h2>
+  <p class="takeaway">One file per job. No 4,000-line <code>app.R</code>.</p>
+  <div class="tab-row" id="monoTabs">
+    <button type="button" class="on" data-mono="mono">The monolith</button>
+    <button type="button" data-mono="mod">The modular app</button>
+  </div>
+  <div class="tab-panel" id="monoPanel"></div>
+  <h3>Tap any file — what it owns</h3>
+  <div class="explorer">
+    <div class="tree" id="fileTree" role="listbox" aria-label="Project files"></div>
+    <div class="file-panel" id="filePanel" aria-live="polite"></div>
+  </div>
+  <details class="drawer"><summary><span class="tag">Code</span> global.R · ui.R · server.R</summary><div class="drawer-body">
+<pre><code><span class="cm"># global.R — packages + constants, shared by everyone</span>
+library(shiny); library(bslib); library(tidyverse)
+library(DBI); library(RPostgres)
+APP_TITLE &lt;- "SIO Operational Metrics Portal"
+REQUIRED_EXCEL_COLS &lt;- c("record_id","division","metric_value","report_date")
+STATUS_CHOICES &lt;- c("Unvalidated","Validated","Flagged for Revision")
+
+<span class="cm"># ui.R — layout only; each tab is a module</span>
+ui &lt;- page_navbar(
+  title = APP_TITLE,
+  header = tagList(includeCSS("www/styles.css"),
+                   includeScript("www/script.js")),
+  nav_panel("Data Upload",         mod_upload_ui("upload_1")),
+  nav_panel("Validation Queue",    mod_validation_ui("validate_1")),
+  nav_panel("Executive Dashboard", mod_dashboard_ui("dash_1")))
+
+<span class="cm"># server.R — wiring only; read it and you see the whole story</span>
+server &lt;- function(input, output, session) {
+  db_conn &lt;- connect_sio_postgres()
+  onStop(function() DBI::dbDisconnect(db_conn))
+  staged_batch     &lt;- mod_upload_server("upload_1", db_conn)
+  approval_trigger &lt;- mod_validation_server("validate_1", db_conn, staged_batch)
+  mod_dashboard_server("dash_1", db_conn, approval_trigger)
+}</code></pre>
+    <p class="small"><code>REQUIRED_EXCEL_COLS</code> lives once, used by upload checks, error messages, and the user guide. <code>NS()</code> keeps module IDs from colliding; <code>moduleServer()</code> holds module logic. Shiny auto-loads <code>R/</code> at launch.</p></div></details>
+</section>
+
+<section id="users">
+  <span class="phase-tag">Phase 03 · Development · Optional</span>
+  <h2>Who can do what</h2>
+  <p class="takeaway">Roles get weights 1–4. Higher weight = everything below, plus more.</p>
+  <p>Define access with the client in discovery. If Posit Connect’s access list isn’t granular enough, add app-level <button class="term" data-term="RBAC" data-def="Role-Based Access Control — permissions attach to roles, people get roles. Change the role once, everyone in it updates.">RBAC</button> backed by a <code>proj_name_users</code> table. Tap a role:</p>
+  <div class="ladder" id="roleLadder" role="tablist" aria-label="User roles by weight"></div>
+  <table class="matrix" id="roleMatrix" aria-live="polite"></table>
+  <p id="roleCode" style="margin-top:13px"></p>
+  <div class="callout warn"><div class="ct">Hiding a tab is not security</div>
+    <p>Look up <code>session$user</code> in <code>proj_name_users</code> at session start. Render tabs dynamically — <b>and</b> enforce <code>req(user_role_weight() &gt;= 3)</code> on the back end. Front end = suggestion. Back end = law.</p></div>
+  <details class="drawer"><summary><span class="tag">Deeper</span> Access requests &amp; 2FA</summary><div class="drawer-body">
+    <ul>
+      <li><b>Request Access:</b> unprovisioned user → locked modal + form → pending row in <code>proj_name_users</code> + SMTP email to admins.</li>
+      <li><b>Step-up <button class="term" data-term="2FA / OTP" data-def="A short-lived 6-digit code emailed to the user, proving they control that inbox before the app unlocks.">2FA</button>:</b> 6-digit code, ~10-minute expiry, emailed via SMTP. Main UI stays gated until confirmed.</li>
+    </ul></div></details>
+</section>
+
+<section id="database">
+  <span class="phase-tag">Phase 03 · Development</span>
+  <h2>Database: set it up in this order</h2>
+  <p class="takeaway">All persistent data lives in Postgres. Provision first, code second.</p>
+  <ol>
+    <li><b>Request SIO Postgres access.</b> Configure PgAdmin: host, port 5432, database, credentials.</li>
+    <li><b>Get a project namespace.</b> e.g. <code>proj_name_records</code> + <code>proj_name_users</code>, with read/write permissions.</li>
+    <li><b>Create tables in PgAdmin first</b> — before any Shiny code. <button class="term" data-term="DDL" data-def="Data Definition Language — SQL that defines structure (CREATE TABLE), vs. SQL that moves data (INSERT, SELECT).">DDL</button> with <button class="term" data-term="Primary key" data-def="The column uniquely identifying each row. How UPDATE and DELETE aim at exactly one record.">primary keys</button>, strict types, audit columns.</li>
+  </ol>
+  <p class="small">Audit columns (<code>batch_id, uploaded_by, ingested_at, validated_status, validated_by, validated_at</code>) answer “who approved these numbers, and when?” — six months from now.</p>
+  <div class="callout rule"><div class="ct">The credential rule — no exceptions</div>
+    <p><b>Never hardcode</b> tokens, hosts, or passwords in .R files. Local: <code>.Renviron</code> (gitignored). Production: same variable names in Posit Connect Vars. Code reads <code>Sys.getenv("SIO_PG_HOST")</code>.</p></div>
+  <details class="drawer"><summary><span class="tag">Code</span> R/utils_db.R — connect + safe update</summary><div class="drawer-body">
+<pre><code>connect_sio_postgres &lt;- function() {
+  DBI::dbConnect(
+    drv = RPostgres::Postgres(),
+    host = Sys.getenv("SIO_PG_HOST"),
+    port = as.integer(Sys.getenv("SIO_PG_PORT", "5432")),
+    dbname = Sys.getenv("SIO_PG_DB"),
+    user = Sys.getenv("SIO_PG_USER"),
+    password = Sys.getenv("SIO_PG_TOKEN"),
+    sslmode = "require")
+}
+
+<span class="cm"># Parameterized: values travel separately from SQL</span>
+update_validation_status &lt;- function(conn, batch_id, validator_id, is_valid) {
+  DBI::dbExecute(conn,
+    "UPDATE proj_name_records
+        SET validated_status = $1, validated_by = $2,
+            validated_at = NOW()
+      WHERE batch_id = $3;",
+    params = list(is_valid, validator_id, batch_id))
+}</code></pre>
+    <p class="small"><button class="term" data-term="Parameterized query" data-def="SQL with placeholders ($1, $2); values sent separately, so input can never be mistaken for SQL commands.">Parameterized queries</button> (<code>$1, $2</code>) make <button class="term" data-term="SQL injection" data-def="Crafted input executed as SQL — e.g. a 'name' that deletes a table. Parameterized queries make it structurally impossible.">SQL injection</button> impossible. This function <i>is</i> the playground’s Validate button, for real.</p></div></details>
+</section>
+
+<section id="backend">
+  <span class="phase-tag">Phase 03 · Development</span>
+  <h2>Back-end: three habits</h2>
+  <p class="takeaway">Prototypes work when things go right. Products explain themselves when they don’t.</p>
+  <div class="grid3">
+    <div class="card"><h4>1 · Controlled reactivity</h4>
+      <p>Expensive queries fire on <b>clicks</b>, not keystrokes.</p>
+      <p class="small"><code>bindEvent()</code> / <code>observeEvent()</code>: “recalculate when <i>this</i> button is clicked.”</p></div>
+    <div class="card"><h4>2 · Defensive ingestion</h4>
+      <p>Never trust an uploaded Excel file.</p>
+      <p class="small">Check extension, sheet, headers (<code>validate(need(...))</code>). Then tidyverse-clean before Postgres. That’s <button class="term" data-term="ETL / wrangling" data-def="Extract, Transform, Load: pull from Excel, reshape with tidyverse, load into Postgres. The manual ritual, automated.">ETL</button>.</p></div>
+    <div class="card"><h4>3 · Transactional errors</h4>
+      <p>Fail cleanly, never crash the session.</p>
+      <p class="small"><code>tryCatch()</code> + <code>dbWithTransaction()</code> → <button class="term" data-term="Rollback" data-def="Undoing a half-finished multi-step write. All of the change lands, or none of it.">rollback</button> + a clear <code>showNotification()</code>.</p></div>
+  </div>
+</section>
+
+<section id="frontend">
+  <span class="phase-tag">Phase 03 · Development</span>
+  <h2>Front-end: make it briefing-worthy</h2>
+  <p class="takeaway">Function first. Then earn belief in the room — leadership reads the banner, not your SQL.</p>
+  <div class="grid2">
+    <div class="card"><h4>Give exact design tokens</h4><p><button class="term" data-term="Design tokens" data-def="Named design decisions — this navy, that badge green — defined once in CSS, referenced everywhere.">Tokens</button>: hex codes, type scale, padding in <code>www/styles.css</code>. Navy/slate + green/amber status badges. (This guide is dressed that way.)</p></div>
+    <div class="card"><h4>bslib structure, CSS skin</h4><p><code>page_navbar()</code>, <code>card()</code>, <code>value_box()</code> for layout. Custom CSS + <code>logo.png</code> / <code>header.png</code> for identity.</p></div>
+    <div class="card"><h4>Standardize charts + tables</h4><p>Axis units, accessible colors, hover tooltips. Sticky headers, pagination, big “Status: Validated as of …” banners.</p></div>
+    <div class="card"><h4>Guardrails users feel</h4><p>Loading spinners. Buttons disable while writes fly (no double-clicks). Onboarding <button class="term" data-term="Modal" data-def="A dialog overlaying the page that must be dealt with first — here, the first-visit welcome.">modal</button> on landing.</p></div>
+  </div>
+</section>
+
+<section id="testing">
+  <span class="phase-tag">Phase 04 · Testing</span>
+  <h2>Test it. Demo it. Try to break it.</h2>
+  <p class="takeaway">A working prototype is half the build.</p>
+  <h3>Before anyone outside sees it</h3>
+  <p class="small">Use a <code>_dev</code>/<code>_staging</code> table. <button class="term" data-term="Staging vs. production" data-def="Staging = rehearsal copy, safe data, allowed to break. Production = the real service. Break staging so production never breaks.">Staging</button> is where you’re allowed to be wrong.</p>
+  <ul class="checklist">
+    <li><b>Full lifecycle:</b> real Excel → upload → clean → Postgres → email to yourself → approve → Update Dashboard → visuals refresh.</li>
+    <li><b>Numbers reconcile</b> against legacy pivots/PowerBI. To the decimal.</li>
+    <li><b>Every role tested</b> (Viewer→Admin), dev flag behind <code>APP_ENV == "dev"</code> only.</li>
+  </ul>
+  <h3>Demo live, not slides</h3>
+  <ul>
+    <li>Restricted staging link, key stakeholders only. Record + transcribe for Copilot.</li>
+    <li>Use their real data structure. Watching a messy sheet clean itself builds trust fast.</li>
+    <li>Ask scoped questions: “Does this view show everything reviewers need to sign off?”</li>
+  </ul>
+  <h3>Triage the feedback</h3>
+  <div class="triage">
+    <div class="t1"><h4>IOC blockers — fix first</h4><p>Wrong math, missing columns, broken permissions. Fix first.</p></div>
+    <div class="t2"><h4>In-scope polish — quick wins</h4><p>Labels, sorting, wording. Quick wins.</p></div>
+    <div class="t3"><h4>Phase 2 — log it</h4><p>New data sources, new features. Log it, in writing.</p></div>
+  </div>
+  <ul>
+    <li><b>Prompt surgically:</b> send the LLM one module + schema. Never the whole project.</li>
+    <li><b>Schema change?</b> <code>ALTER TABLE</code> in PgAdmin first, then code.</li>
+  </ul>
+  <details class="drawer"><summary><span class="tag">Checklist</span> Foolproof it before the client does</summary><div class="drawer-body">
+    <ul class="checklist">
+      <li><b>Hostile files:</b> empty .xlsx, wrong sheet, missing headers, text in numeric columns, duplicates, huge row counts → clear notifications, never a grey-screen crash.</li>
+      <li><b>Double-clicks:</b> disable Submit/Validate until the write + email finish.</li>
+      <li><b>Connections:</b> close on <code>onStop()</code> or use <code>pool</code>. Don’t exhaust Postgres.</li>
+      <li><b>Adversarial audit:</b> “Act as a senior QA/security engineer. List 5 ways malformed input, concurrency, or unexpected clicks could crash this app or corrupt state — with defensive fixes.” Repeat until trivial.</li>
+    </ul></div></details>
+</section>
+
+<section id="release">
+  <span class="phase-tag">Phases 05–07 · Release</span>
+  <h2>Review. Document. Publish.</h2>
+  <p class="takeaway">Three gates between “works on staging” and formal handoff.</p>
+  <div class="grid3">
+    <div class="card"><h4>05 · Peer-review</h4><ul>
+      <li>Zero hardcoded secrets. All SQL parameterized.</li>
+      <li>Strip <code>browser()</code>, <code>print()</code>, dead code, dev overrides.</li>
+      <li>Cold walkthrough: staging link, no explanation. Fix every stumble.</li></ul></div>
+    <div class="card"><h4>06 · User guides</h4><ul>
+      <li>In-app Help/SOP tab + downloadable blank Excel template.</li>
+      <li>Role-based guide with screenshots + error table.</li>
+      <li>Draft it from your project chat — it already holds the context. Add real screenshots + client terms.</li></ul></div>
+    <div class="card"><h4>07 · Publishing</h4><ul>
+      <li>Lock versions: <code>renv::snapshot()</code> / <code>writeManifest()</code>.</li>
+      <li>Prod Vars in Posit Connect. Check: prod tables, not <code>_dev</code>.</li>
+      <li>Restrict access, clean URL, tune scaling.</li>
+      <li><button class="term" data-term="Smoke test" data-def="Quick shallow check after deployment: page loads, login resolves, database connects.">Smoke test</button> live, attach guide, send the IOC announcement.</li></ul></div>
+  </div>
+  <div class="callout thread"><div class="ct">The spreadsheet, arrived</div>
+    <p>Email chain → one app with an audit trail. <b>Understand the process. Give the model context. Build modular. Prove it. Publish it.</b></p></div>
+</section>
+
+<section id="glossary">
+  <span class="phase-tag">Reference</span>
+  <h2>Glossary, in plain English</h2>
+  <p class="takeaway">Word sails past you in a meeting? It’s probably here.</p>
+  <div class="gloss-controls">
+    <input type="search" id="glossSearch" placeholder="Search terms… (try “reactive”)" aria-label="Search glossary">
+    <select id="glossCat" aria-label="Filter glossary by category">
+      <option value="all">All categories</option><option value="Data">Data &amp; database</option>
+      <option value="App">App building</option><option value="LLM">Working with LLMs</option>
+      <option value="Process">Process &amp; delivery</option><option value="Security">Security &amp; access</option>
+    </select>
+  </div>
+  <p class="small" id="glossCount" aria-live="polite"></p>
+  <div class="gloss-grid" id="glossGrid"></div>
+</section>
+
+<section id="cheat">
+  <span class="phase-tag">Reference</span>
+  <h2>Cheat sheet</h2>
+  <p class="takeaway">Pin this above your desk.</p>
+  <div class="card"><h3 style="margin-top:0">Seven phases, seven lines</h3>
+    <ol>
+      <li><b>Discovery:</b> 2–3 recorded calls, wireframes approved, scope in writing.</li>
+      <li><b>Architecture:</b> context is king, top model, one chat.</li>
+      <li><b>Development:</b> modules not monoliths, Postgres not CSVs, secrets in <code>Sys.getenv()</code>.</li>
+      <li><b>Testing:</b> staging data, reconciled numbers, live demo, break it yourself.</li>
+      <li><b>Peer-review:</b> secrets audit, hygiene, cold walkthrough.</li>
+      <li><b>User guides:</b> in-app help, role SOP, blank template.</li>
+      <li><b>Publishing:</b> lock versions, set Vars, restrict access, smoke test, IOC.</li>
+    </ol></div>
+  <div class="card"><h3 style="margin-top:0">Rules that will save you</h3>
+    <ul>
+      <li>Surface access limits (PII, tokens, vendors) in discovery.</li>
+      <li>Function before front end — or CSS eats the token budget, DB logic gets <code># TODO</code>.</li>
+      <li>Hiding a tab ≠ security. Enforce <code>req(weight &gt;= n)</code> server-side.</li>
+      <li>Parameterized queries always. <code>Sys.getenv()</code> always.</li>
+      <li>Prompt one module at a time. Audit 3–4× until trivial, then stop.</li>
+      <li>Unvalidated data never touches live visuals.</li>
+    </ul></div>
+  <details class="drawer"><summary><span class="tag">Template</span> First-prompt template (copyable)</summary><div class="drawer-body">
+    <div class="copy-row"><button class="btn ghost small-btn" data-copy="promptTemplate" type="button">Copy template</button></div>
+<pre id="promptTemplate"><code>Goal: [one sentence — the product and the pain it replaces]
+
+Current process: [how the client does it today, step by step,
+including the ugly manual parts]
+
+Parameters:
+- CRUD application
+- R Shiny front-end with custom HTML/CSS/JS to match [UI style]
+- R Shiny back-end for data cleaning
+- Postgres table containing appropriate data
+- Deploying on Posit Connect
+- Enterprise-specific SMTP code template
+
+Deliverable: [the user journey as a state machine — who clicks
+what, what status changes, who gets emailed, what stays locked]
+
+Prioritize fully functional back-end first; front-end polish
+after. Ensure modularization, send the required folder
+structure, and employ good coding practices to meet operational
+standards. Once finished, explain how to use the application,
+the structure of the code, and the packages used.</code></pre></div></details>
+</section>
+
+<section id="hands-on">
+  <span class="phase-tag">Hands-on · Click by click</span>
+  <h2>Your first app in Posit Workbench</h2>
+  <p class="takeaway">Open Workbench → start an R session → build the project → run it → publish it. Ten steps, one picture each.</p>
+  <p class="small">The pictures are <b>drawn illustrations</b> of what to look for — not real screenshots. Your screen may differ slightly; the gold ring marks the thing to click.</p>
+
+  <div class="walk">
+
+  <div class="wstep"><div class="wnum">1</div><div class="wbody">
+    <h3>Open Posit Workbench and sign in</h3>
+    <p>In your browser, go to <b>your team’s Workbench URL</b> (ask your lead if you don’t have it) and sign in with your normal account.</p>
+    <figure class="shot"><div class="shot-frame">
+      <div class="win-bar"><span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span><span class="win-url">https://your-team-workbench-url</span></div>
+      <div class="win-body"><div class="signin-box">
+        <h4>Posit Workbench</h4>
+        <div class="mock-field"><label>Username</label><div class="mock-input">your.username</div></div>
+        <div class="mock-field"><label>Password</label><div class="mock-input">••••••••••</div></div>
+        <span class="mock-btn primary hl">Sign In</span><span class="click-tag">← Click</span>
+      </div></div>
+    </div><figcaption>Illustration: the Workbench sign-in page. Use your team’s real URL, not this placeholder.</figcaption></figure>
+  </div></div>
+
+  <div class="wstep"><div class="wnum">2</div><div class="wbody">
+    <h3>Click “+ New Session”</h3>
+    <p>On the Workbench home page, click <b>+ New Session</b> (top right). Old sessions listed below are just previous work — ignore them.</p>
+    <figure class="shot"><div class="shot-frame">
+      <div class="win-bar"><span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span><span class="win-url">Posit Workbench — Home</span></div>
+      <div class="win-body">
+        <div class="win-head"><b>Posit Workbench</b><span class="spacer"></span><span class="mock-btn primary hl">+ New Session</span><span class="click-tag">← Click</span></div>
+        <div class="session-row"><span class="dot"></span><span><b>Previous session</b><br><small>RStudio Pro · stopped</small></span></div>
+        <div class="session-row"><span class="dot"></span><span><b>Another old session</b><br><small>RStudio Pro · stopped</small></span></div>
+      </div>
+    </div><figcaption>Illustration: Workbench home page. “+ New Session” starts a fresh workspace.</figcaption></figure>
+  </div></div>
+
+  <div class="wstep"><div class="wnum">3</div><div class="wbody">
+    <h3>Select R — pick the RStudio Pro tile</h3>
+    <p><b>RStudio Pro is the R session.</b> Not Jupyter, VS Code, or Positron. If an R version dropdown appears, pick your team’s standard/default version. Session name, CPU, and memory: defaults are fine. Then <b>Start Session</b> and wait — RStudio Pro opens in the browser.</p>
+    <figure class="shot"><div class="shot-frame">
+      <div class="win-bar"><span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span><span class="win-url">New Session</span></div>
+      <div class="win-body">
+        <div class="ide-tiles">
+          <div class="ide-tile picked hl"><span class="glyph">R</span>RStudio Pro<br><small>← this one: R</small></div>
+          <div class="ide-tile"><span class="glyph">J</span>Jupyter<br><small>not this</small></div>
+          <div class="ide-tile"><span class="glyph">&lt;/&gt;</span>VS Code<br><small>not this</small></div>
+          <div class="ide-tile"><span class="glyph">P</span>Positron<br><small>not this</small></div>
+        </div>
+        <div class="mock-row">
+          <div class="mock-field"><label>Session name</label><div class="mock-input"><b>proj_name</b></div></div>
+          <div class="mock-field"><label>R version</label><div class="mock-input"><b>Default (team standard)</b> ▾</div></div>
+          <div class="mock-field"><label>CPU / Memory</label><div class="mock-input">Defaults are fine ▾</div></div>
+        </div>
+        <span class="mock-btn primary hl">Start Session</span><span class="click-tag">← Then click</span>
+      </div>
+    </div><figcaption>Illustration: the New Session dialog. Gold ring = RStudio Pro tile first, Start Session second.</figcaption></figure>
+  </div></div>
+
+  <div class="wstep"><div class="wnum">4</div><div class="wbody">
+    <h3>Create the project</h3>
+    <p>In RStudio: <b>File → New Project → New Directory → New Project</b>. Name it (e.g. <code>proj_name</code>), choose where it lives, tick <b>“Create a git repository”</b> and <b>“Use renv with this project”</b> if offered, then <b>Create Project</b>. A <code>.Rproj</code> file appears — you’re now inside the project.</p>
+    <figure class="shot"><div class="shot-frame">
+      <div class="win-bar"><span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span><span class="win-url">RStudio Pro</span></div>
+      <div class="menu-mock">
+        <div class="menu-list">
+          <div class="menu-head">File</div>
+          <div class="pick">New Project… ▸</div>
+          <div style="padding-left:32px">New Directory ▸</div>
+          <div class="pick" style="padding-left:32px">New Project</div>
+          <div>New File ▸</div>
+          <div>Open Project…</div>
+        </div>
+        <div class="menu-pane">
+          <div class="mock-field"><label>Directory name</label><div class="mock-input"><b>proj_name</b></div></div>
+          <div class="mock-field"><label>Create project as subdirectory of</label><div class="mock-input">~/ <span style="float:right">Browse…</span></div></div>
+          <div class="check-line"><span class="check-box">✓</span><span>Create a git repository</span></div>
+          <div class="check-line"><span class="check-box">✓</span><span>Use renv with this project</span></div>
+          <p style="margin-top:14px"><span class="mock-btn primary hl">Create Project</span><span class="click-tag">← Click</span></p>
+          <p class="small">Afterwards the Files pane shows <code>proj_name.Rproj</code> — that file means “this folder is the project.”</p>
+        </div>
+      </div>
+    </div><figcaption>Illustration: File menu path (left) and the New Project dialog (right).</figcaption></figure>
+  </div></div>
+
+  <div class="wstep"><div class="wnum">5</div><div class="wbody">
+    <h3>Set up the folder structure</h3>
+    <p>In the <b>Files pane (bottom-right)</b>, click <b>New Folder</b> twice: make <code>R</code> and <code>www</code>. That’s the whole structure — files go in next step.</p>
+    <figure class="shot"><div class="shot-frame">
+      <div class="panes">
+        <div class="pane"><div class="pane-bar">Source <span class="tab on">Untitled1</span></div><div class="pane-body" style="color:var(--muted)">Your code editor lives here (top-left).</div></div>
+        <div class="pane"><div class="pane-bar">Environment</div><div class="pane-body" style="color:var(--muted)">Variables appear here (top-right).</div></div>
+        <div class="pane"><div class="pane-bar">Console</div><div class="pane-body" style="color:var(--muted)">Type R commands here (bottom-left).</div></div>
+        <div class="pane"><div class="pane-bar">Files</div><div class="pane-body">
+          <div class="file-tools"><span class="mock-btn hl">New Folder</span><span class="mock-btn hl">New File</span><span class="click-tag">← These two</span></div>
+          <div><code>R/</code> — new folder<br><code>www/</code> — new folder<br><code>proj_name.Rproj</code></div>
+        </div></div>
+      </div>
+    </div><figcaption>Illustration: the four RStudio panes. Files is bottom-right; New Folder / New File sit at its top.</figcaption></figure>
+    <p><b>The target tree</b> — what you’re building toward:</p>
+    <div class="tree-mini"><span class="dir">proj_name/</span>
+├─ global.R          <span class="cm">packages + constants</span>
+├─ ui.R              <span class="cm">layout shell</span>
+├─ server.R          <span class="cm">wiring only</span>
+├─ <span class="dir">R/</span>
+│   ├─ mod_upload.R
+│   ├─ mod_validation.R
+│   ├─ mod_dashboard.R
+│   ├─ utils_db.R
+│   └─ utils_smtp.R
+└─ <span class="dir">www/</span>
+    ├─ styles.css
+    ├─ script.js
+    ├─ logo.png
+    └─ header.png</div>
+  </div></div>
+
+  <div class="wstep"><div class="wnum">6</div><div class="wbody">
+    <h3>Paste the code — right code, right file</h3>
+    <p>For each file: <b>File → New File → R Script</b> (Text File for CSS/JS), paste the matching code, then <b>Save As</b> with the <b>exact name in the exact folder</b>. Shiny finds files by name and place — <code>mod_upload.R</code> in the root instead of <code>R/</code> simply won’t load.</p>
+    <figure class="shot"><div class="shot-frame">
+      <div class="pane" style="border:0">
+        <div class="pane-bar">Source <span class="tab">global.R</span><span class="tab">ui.R</span><span class="tab">server.R</span><span class="tab on">mod_upload.R</span></div>
+        <div class="code-mock"><span class="cm"># paste the upload-module code here —</span>
+<span class="cm"># this tab, this file, nothing else</span>
+mod_upload_ui &lt;- function(id) { … }
+mod_upload_server &lt;- function(id, db_conn) { … }</div>
+        <div class="pane-body">
+          <div class="mock-row">
+            <div class="mock-field"><label>Save As — file name</label><div class="mock-input hl"><b>mod_upload.R</b></div></div>
+            <div class="mock-field"><label>Save in folder</label><div class="mock-input hl"><b>proj_name / R</b></div></div>
+          </div>
+          <span class="mock-btn primary">Save</span><span class="click-tag">← Name + folder must match</span>
+        </div>
+      </div>
+    </div><figcaption>Illustration: one tab per file in the editor; Save As with the exact name, in the exact folder.</figcaption></figure>
+    <table class="doc-table">
+      <tr><th>Code you were given</th><th>File it goes in</th></tr>
+      <tr><td>Packages + constants</td><td><code>global.R</code> (project root)</td></tr>
+      <tr><td>Page layout / tabs</td><td><code>ui.R</code> (project root)</td></tr>
+      <tr><td>Module wiring</td><td><code>server.R</code> (project root)</td></tr>
+      <tr><td>Upload / validation / dashboard logic</td><td><code>R/mod_upload.R</code> · <code>R/mod_validation.R</code> · <code>R/mod_dashboard.R</code></td></tr>
+      <tr><td>SQL + database connection</td><td><code>R/utils_db.R</code></td></tr>
+      <tr><td>Email code</td><td><code>R/utils_smtp.R</code></td></tr>
+      <tr><td>CSS / JavaScript / images</td><td><code>www/styles.css</code> · <code>www/script.js</code> · <code>www/logo.png</code> · <code>www/header.png</code></td></tr>
+    </table>
+  </div></div>
+
+  <div class="wstep"><div class="wnum">7</div><div class="wbody">
+    <h3>Install any missing packages</h3>
+    <p>Only if R complains a package is missing: type the install line in the <b>Console (bottom-left)</b> and press Enter. Afterwards run <code>renv::snapshot()</code> so the versions are recorded.</p>
+    <figure class="shot"><div class="shot-frame">
+      <div class="pane" style="border:0">
+        <div class="pane-bar">Console</div>
+        <div class="code-mock"><span class="prompt">&gt;</span> install.packages(c("shiny", "bslib", "tidyverse",
++                    "DBI", "RPostgres"))
+<span class="prompt">&gt;</span> renv::snapshot()   <span class="cm"># record versions</span></div>
+      </div>
+    </div><figcaption>Illustration: the Console pane. Install only what’s missing — don’t reinstall everything every time.</figcaption></figure>
+  </div></div>
+
+  <div class="wstep"><div class="wnum">8</div><div class="wbody">
+    <h3>Run the app</h3>
+    <p>Open <code>ui.R</code> or <code>server.R</code>, click <b>▶ Run App</b> at the top of the editor. The app opens in the Viewer or a browser tab. Stop it with the <b>red stop button</b> in the Console. Error? Read the <b>first red line</b> in the Console — that’s the clue.</p>
+    <figure class="shot"><div class="shot-frame">
+      <div class="pane" style="border:0">
+        <div class="pane-bar">Source <span class="tab on">ui.R</span><span style="margin-left:auto"></span><span class="mock-btn green hl" style="padding:5px 14px">▶ Run App</span><span class="click-tag">← Click</span></div>
+        <div class="pane-body">
+          <div class="app-preview">
+            <div class="app-head">SIO Operational Metrics Portal</div>
+            <div class="app-body"><span class="badge amber">Status: Unvalidated</span><p class="small" style="margin-top:10px">Your app, running. Upload tab · Validation tab · Dashboard tab.</p></div>
+          </div>
+          <p style="margin-top:14px"><span class="mock-btn stop">■ Stop</span> <span class="small">in the Console, when you’re done testing.</span></p>
+        </div>
+      </div>
+    </div><figcaption>Illustration: Run App sits above the editor when ui.R/server.R is open; the app preview opens beside it.</figcaption></figure>
+  </div></div>
+
+  <div class="wstep"><div class="wnum">9</div><div class="wbody">
+    <h3>Deploy to Posit Connect</h3>
+    <p>Click the <b>blue Publish icon</b> (top-right of the editor). First time only: connect your <b>Posit Connect</b> server account and authorize it. Confirm the files (<code>global.R</code>, <code>ui.R</code>, <code>server.R</code>, <code>R/</code>, <code>www/</code>) and the title, then <b>Publish</b>.</p>
+    <figure class="shot"><div class="shot-frame">
+      <div class="pane" style="border:0">
+        <div class="pane-bar">Source <span class="tab on">ui.R</span><span style="margin-left:auto"></span><span class="mock-btn teal hl" style="padding:5px 14px">⬆ Publish</span><span class="click-tag">← Blue icon, top-right</span></div>
+        <div class="pane-body">
+          <div class="mock-field"><label>Publish to</label><div class="mock-input"><b>Posit Connect</b> — your account (authorize on first use)</div></div>
+          <div class="check-line"><span class="check-box">✓</span><span><code>global.R</code> · <code>ui.R</code> · <code>server.R</code></span></div>
+          <div class="check-line"><span class="check-box">✓</span><span><code>R/</code> — modules + utils</span></div>
+          <div class="check-line"><span class="check-box">✓</span><span><code>www/</code> — styles, script, logo, header</span></div>
+          <div class="mock-field" style="margin-top:12px"><label>Title</label><div class="mock-input"><b>SIO Operational Metrics Portal</b></div></div>
+          <span class="mock-btn primary hl">Publish</span><span class="click-tag">← Click</span>
+        </div>
+      </div>
+    </div><figcaption>Illustration: the Publish dialog. Everything in the tree from step 5 should be ticked.</figcaption></figure>
+    <details class="drawer"><summary><span class="tag">Alternative</span> Deploy from the Console instead</summary><div class="drawer-body">
+      <p>Same result, typed. In the Console:</p>
+<pre><code>rsconnect::deployApp(appDir = ".")</code></pre>
+      <p class="small">Run it from inside the project so <code>"."</code> means the project root. First time, it walks you through connecting the Connect account.</p></div></details>
+  </div></div>
+
+  <div class="wstep"><div class="wnum">10</div><div class="wbody">
+    <h3>After deploy: vars, access, smoke test</h3>
+    <p>Open the Connect URL. In the <b>Vars</b> panel, set the environment variables (<code>SIO_PG_HOST</code> etc. — never hardcode them). Set <b>who can view it</b> (access list), run one <button class="term" data-term="Smoke test" data-def="Quick shallow check after deployment: page loads, login resolves, database connects.">smoke test</button>, then share the link. Republishing later = click <b>Publish</b> again; the same URL updates.</p>
+    <figure class="shot"><div class="shot-frame">
+      <div class="win-bar"><span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span><span class="win-url">Posit Connect — SIO Operational Metrics Portal</span></div>
+      <div class="win-body">
+        <div class="win-head"><b>Vars</b><span class="small">environment variables for this app</span></div>
+        <div class="vars-row hl"><code>SIO_PG_HOST</code><span class="masked">••••••••</span></div>
+        <div class="vars-row"><code>SIO_PG_DB</code><span class="masked">••••••••</span></div>
+        <div class="vars-row"><code>SIO_PG_USER</code><span class="masked">••••••••</span></div>
+        <div class="vars-row"><code>SIO_PG_TOKEN</code><span class="masked">••••••••</span></div>
+        <p style="margin-top:16px"><span class="mock-btn">Access: who can view ▾</span> <span class="mock-btn primary hl">Share link</span><span class="click-tag">← After the smoke test</span></p>
+      </div>
+    </div><figcaption>Illustration: Posit Connect settings for your app — Vars first, access list second, share last.</figcaption></figure>
+  </div></div>
+
+  </div>
+
+  <details class="drawer"><summary><span class="tag">Trouble</span> Common first-run errors</summary><div class="drawer-body">
+    <ul>
+      <li><b>“there is no package called …”</b> — it isn’t installed. Step 7, Console, install that one package, run again.</li>
+      <li><b>“cannot open file … No such file”</b> — wrong folder or filename. Compare against the step 5 tree, letter for letter (<code>R/mod_upload.R</code>, not <code>mod-upload.R</code> in the root).</li>
+      <li><b>App opens blank / grey</b> — read the first red line in the Console; it names the file and line. Fix that one thing, re-run.</li>
+      <li><b>“address already in use” / session stuck</b> — the old run is still going. Red stop button in the Console, then Run App again. Still stuck: end the session from the Workbench home page and start a new one (step 2) — your files are saved in the project.</li>
+      <li><b>Works locally, fails on Connect</b> — usually Vars not set (step 10) or a file left unticked in the Publish dialog (step 9).</li>
+    </ul></div></details>
+
+  <div class="callout thread"><div class="ct">That’s the whole loop</div>
+    <p>Workbench session → project → folders → paste → run → publish → vars + access. Every future app is this same ten steps with different code inside.</p></div>
+  <p class="small" style="margin-top:24px">App running and published? It still needs somewhere to keep its data. That’s the next section, directly below.</p>
+</section>
+
+<section id="postgres">
+  <span class="phase-tag">Hands-on · Click by click</span>
+  <h2>Set up Postgres and connect your app</h2>
+  <p class="takeaway">Request access → register the server in PgAdmin → create the tables → wire the credentials into R → prove CRUD works. Ten steps, one picture each.</p>
+  <p class="small">Same deal as above: <b>drawn illustrations</b>, not real screenshots. The gold ring marks the thing to click or fill in. Anything in <code>[brackets]</code> is a placeholder — your DBA gives you the real values.</p>
+
+  <div class="walk">
+
+  <div class="wstep"><div class="wnum">1</div><div class="wbody">
+    <h3>Request access first — nothing works until it’s approved</h3>
+    <p>Ask your DBA/team for a <b>Postgres developer account</b> for the project. You need five things back: <b>host, port (5432), database name, username, and your personal token</b>. No approval, no database — start this request before you write app code.</p>
+    <figure class="shot"><div class="shot-frame">
+      <div class="win-bar"><span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span><span class="win-url">Access request — what you get back</span></div>
+      <div class="win-body">
+        <div class="vars-row hl"><code>Host</code><span>[SIO_PG_HOST]</span></div>
+        <div class="vars-row"><code>Port</code><span><b>5432</b></span></div>
+        <div class="vars-row"><code>Database</code><span>[SIO_PG_DB]</span></div>
+        <div class="vars-row"><code>Username</code><span>[SIO_PG_USER]</span></div>
+        <div class="vars-row"><code>Personal token</code><span class="masked">••••••••</span></div>
+        <p class="small" style="margin-top:14px">Also ask: <b>which schema</b> your <code>proj_name_*</code> tables belong in, and confirm you have <b>create + read/write</b> permission there.</p>
+      </div>
+    </div><figcaption>Illustration: the five values every later step depends on. Placeholders only — never guess a real host.</figcaption></figure>
+  </div></div>
+
+  <div class="wstep"><div class="wnum">2</div><div class="wbody">
+    <h3>Open PgAdmin and register the server</h3>
+    <p>In <b>PgAdmin</b> (the database’s control panel), right-click <b>Servers → Register → Server…</b> Name it anything (e.g. <code>SIO Postgres</code>), then on the <b>Connection</b> tab enter host, port <code>5432</code>, database, and username from step 1. <b>Save.</b> If your DBA requires SSL, set <b>SSL mode: Require</b> on the SSL tab.</p>
+    <figure class="shot"><div class="shot-frame">
+      <div class="win-bar"><span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span><span class="win-url">PgAdmin — Register Server</span></div>
+      <div class="menu-mock">
+        <div class="menu-list">
+          <div class="menu-head">Browser</div>
+          <div class="pick">Servers ▸ <span class="small">(right-click)</span></div>
+          <div style="padding-left:32px">Register ▸</div>
+          <div class="pick" style="padding-left:32px">Server…</div>
+        </div>
+        <div class="menu-pane">
+          <div class="mock-field"><label>General → Name</label><div class="mock-input"><b>SIO Postgres</b></div></div>
+          <div class="mock-field"><label>Connection → Host name/address</label><div class="mock-input hl"><b>[SIO_PG_HOST]</b></div></div>
+          <div class="mock-row">
+            <div class="mock-field"><label>Port</label><div class="mock-input hl"><b>5432</b></div></div>
+            <div class="mock-field"><label>Maintenance database</label><div class="mock-input hl"><b>[SIO_PG_DB]</b></div></div>
+          </div>
+          <div class="mock-field"><label>Username</label><div class="mock-input hl"><b>[SIO_PG_USER]</b></div></div>
+          <span class="mock-btn primary hl">Save</span><span class="click-tag">← Then click</span>
+        </div>
+      </div>
+    </div><figcaption>Illustration: right-click Servers (left), fill the Connection tab (right), Save. It asks for your token when you first connect.</figcaption></figure>
+  </div></div>
+
+  <div class="wstep"><div class="wnum">3</div><div class="wbody">
+    <h3>Look around before touching anything</h3>
+    <p>Expand the tree: <b>Servers → SIO Postgres → Databases → [your database] → Schemas</b>. Find your project schema and see what tables already exist. Not sure where <code>proj_name_*</code> tables belong? <b>Confirm with the DBA</b> — don’t create tables in someone else’s schema.</p>
+    <figure class="shot"><div class="shot-frame">
+      <div class="win-bar"><span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span><span class="win-url">PgAdmin — Browser tree</span></div>
+      <div class="win-body"><div class="pg-tree">
+        <div class="node">▾ Servers</div>
+        <div style="padding-left:34px" class="node">▾ SIO Postgres</div>
+        <div style="padding-left:58px">▾ Databases</div>
+        <div style="padding-left:82px" class="node">▾ [SIO_PG_DB]</div>
+        <div style="padding-left:106px">▾ Schemas</div>
+        <div style="padding-left:130px" class="pick">▾ [your project schema] <span class="click-tag">← Yours</span></div>
+        <div style="padding-left:154px">▸ Tables</div>
+        <div style="padding-left:154px">▸ Views</div>
+        <div style="padding-left:130px">▸ public <span class="small">(shared — leave it alone unless told otherwise)</span></div>
+      </div></div>
+    </div><figcaption>Illustration: the PgAdmin object tree. Your whole job lives under your project schema.</figcaption></figure>
+  </div></div>
+
+  <div class="wstep"><div class="wnum">4</div><div class="wbody">
+    <h3>Create the tables with the Query Tool</h3>
+    <p>Right-click your <b>database → Query Tool</b>. Paste the <button class="term" data-term="DDL" data-def="Data Definition Language — SQL that defines structure (CREATE TABLE), vs. SQL that moves data (INSERT, SELECT).">DDL</button> from the drawer below, click the <b>▶ play button (F5)</b>. Success looks boring: <code>CREATE TABLE</code> in the Messages tab, no red.</p>
+    <p class="small">Two tables: <code>proj_name_records</code> (the client’s data + audit columns — who uploaded it, who validated it, when) and <code>proj_name_users</code> (who may use the app, and their role weight 1–4 from section 06).</p>
+    <figure class="shot"><div class="shot-frame">
+      <div class="pane" style="border:0">
+        <div class="pane-bar">Query Tool — [SIO_PG_DB] <span style="margin-left:auto"></span><span class="mock-btn green hl" style="padding:5px 14px">▶ Execute (F5)</span><span class="click-tag">← Click</span></div>
+        <div class="code-mock"><span class="cm">-- paste the DDL from the drawer below, then ▶</span>
+CREATE TABLE IF NOT EXISTS proj_name_records (
+  id               BIGSERIAL PRIMARY KEY,
+  batch_id         TEXT NOT NULL,
+  uploaded_by      TEXT NOT NULL,
+  ingested_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  validated_status BOOLEAN NOT NULL DEFAULT FALSE,
+  validated_by     TEXT,
+  validated_at     TIMESTAMPTZ
+  <span class="cm">-- + the client’s data columns…</span>
+);</div>
+        <div class="pane-body"><span class="badge green">Messages: CREATE TABLE</span> <span class="small">← that’s a pass.</span></div>
+      </div>
+    </div><figcaption>Illustration: the Query Tool. Paste, press play, look for CREATE TABLE with no errors.</figcaption></figure>
+    <details class="drawer"><summary><span class="tag">Code</span> Full DDL for both tables (copyable)</summary><div class="drawer-body">
+      <div class="copy-row"><button class="btn ghost small-btn" data-copy="pgDDL" type="button">Copy the DDL</button></div>
+<pre id="pgDDL"><code>-- Run once in PgAdmin's Query Tool (step 4).
+-- If your tables live in a project schema, qualify the names,
+-- e.g. CREATE TABLE IF NOT EXISTS your_schema.proj_name_records
+
+CREATE TABLE IF NOT EXISTS proj_name_records (
+  id               BIGSERIAL PRIMARY KEY,
+  batch_id         TEXT NOT NULL,
+  uploaded_by      TEXT NOT NULL,
+  ingested_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  validated_status BOOLEAN NOT NULL DEFAULT FALSE,
+  validated_by     TEXT,
+  validated_at     TIMESTAMPTZ,
+
+  -- The client's data columns go here. Replace these examples
+  -- with the real columns from the requirements (section 01):
+  metric_name      TEXT,
+  metric_value     NUMERIC
+);
+
+CREATE TABLE IF NOT EXISTS proj_name_users (
+  user_id     TEXT PRIMARY KEY,
+  display_name TEXT,
+  role_weight INTEGER NOT NULL DEFAULT 1
+              CHECK (role_weight BETWEEN 1 AND 4),
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);</code></pre>
+      <p class="small"><code>IF NOT EXISTS</code> makes re-running safe — but it also means re-running will <b>not</b> change a table that already exists. Changed your mind about a column? That’s an <code>ALTER TABLE</code>, or ask the DBA.</p></div></details>
+  </div></div>
+
+  <div class="wstep"><div class="wnum">5</div><div class="wbody">
+    <h3>Verify the tables exist</h3>
+    <p>Back in the tree: right-click <b>Tables → Refresh</b>, then right-click <code>proj_name_records</code> → <b>View/Edit Data → All Rows</b>. An <b>empty grid with the right columns</b> is exactly what success looks like — no data yet, structure correct.</p>
+    <figure class="shot"><div class="shot-frame">
+      <div class="menu-mock">
+        <div class="menu-list">
+          <div class="menu-head">[your project schema]</div>
+          <div>▾ Tables</div>
+          <div class="pick" style="padding-left:32px">proj_name_records</div>
+          <div style="padding-left:32px">proj_name_users</div>
+          <div class="small" style="padding-left:32px">right-click → View/Edit Data → All Rows</div>
+        </div>
+        <div class="menu-pane">
+          <table class="mock-table">
+            <tr><th>id</th><th>batch_id</th><th>uploaded_by</th><th>validated_status</th></tr>
+            <tr><td colspan="4" style="color:var(--muted);font-style:italic">No rows yet — correct. The app fills this in.</td></tr>
+          </table>
+        </div>
+      </div>
+    </div><figcaption>Illustration: both tables in the tree (left), empty records grid with the right columns (right).</figcaption></figure>
+  </div></div>
+
+  <div class="wstep"><div class="wnum">6</div><div class="wbody">
+    <h3>Store the credentials in <code>.Renviron</code> — never in code</h3>
+    <p>In your RStudio project (section 14), create a text file named <code>.Renviron</code> in the <b>project root</b> with the five values from step 1. Add <code>.Renviron</code> to <code>.gitignore</code>. Then <b>Session → Restart R</b> so R actually loads it.</p>
+    <figure class="shot"><div class="shot-frame">
+      <div class="pane" style="border:0">
+        <div class="pane-bar">Source <span class="tab on hl">.Renviron</span><span class="tab">.gitignore</span><span class="click-tag">← Project root</span></div>
+        <div class="code-mock">SIO_PG_HOST=[SIO_PG_HOST]
+SIO_PG_PORT=5432
+SIO_PG_DB=[SIO_PG_DB]
+SIO_PG_USER=[SIO_PG_USER]
+SIO_PG_TOKEN=[your personal token]</div>
+        <div class="pane-body"><span class="small">And in <code>.gitignore</code>, one line:</span> <code>.Renviron</code> <span class="small">— then Session → Restart R.</span></div>
+      </div>
+    </div><figcaption>Illustration: .Renviron in the project root. No quotes around values, one NAME=value per line.</figcaption></figure>
+    <div class="callout warn"><div class="ct">The credential rule — no exceptions</div>
+      <p><b>Never</b> paste your token into a <code>.R</code> file, and <b>never</b> commit <code>.Renviron</code> to git. Code only ever reads <code>Sys.getenv("SIO_PG_TOKEN")</code> — the secret itself lives in <code>.Renviron</code> locally and in Connect Vars in production (step 9).</p></div>
+  </div></div>
+
+  <div class="wstep"><div class="wnum">7</div><div class="wbody">
+    <h3>Connect from R and list your tables</h3>
+    <p>Paste <code>connect_sio_postgres()</code> (drawer below — same function as section 07) into <code>R/utils_db.R</code>. Then test it in the <b>Console</b>: connect, list tables. <b>Your two tables listed = connected.</b> Disconnect when done.</p>
+    <figure class="shot"><div class="shot-frame">
+      <div class="pane" style="border:0">
+        <div class="pane-bar">Console</div>
+        <div class="code-mock"><span class="prompt">&gt;</span> source("R/utils_db.R")
+<span class="prompt">&gt;</span> conn &lt;- connect_sio_postgres()
+<span class="prompt">&gt;</span> DBI::dbListTables(conn)
+[1] "proj_name_records" "proj_name_users"   <span class="cm"># ← connected ✓</span>
+<span class="prompt">&gt;</span> DBI::dbDisconnect(conn)</div>
+      </div>
+    </div><figcaption>Illustration: the Console test. Seeing your table names back is the whole proof.</figcaption></figure>
+    <details class="drawer"><summary><span class="tag">Code</span> connect_sio_postgres() for R/utils_db.R (copyable)</summary><div class="drawer-body">
+      <div class="copy-row"><button class="btn ghost small-btn" data-copy="pgConnectFn" type="button">Copy the function</button></div>
+<pre id="pgConnectFn"><code>connect_sio_postgres &lt;- function() {
+  DBI::dbConnect(
+    drv = RPostgres::Postgres(),
+    host = Sys.getenv("SIO_PG_HOST"),
+    port = as.integer(Sys.getenv("SIO_PG_PORT", "5432")),
+    dbname = Sys.getenv("SIO_PG_DB"),
+    user = Sys.getenv("SIO_PG_USER"),
+    password = Sys.getenv("SIO_PG_TOKEN"),
+    sslmode = "require")
+}</code></pre>
+      <p class="small">Every value comes from the environment — this file is safe to commit and safe to show anyone.</p></div></details>
+  </div></div>
+
+  <div class="wstep"><div class="wnum">8</div><div class="wbody">
+    <h3>Prove CRUD: one test row, all four verbs</h3>
+    <p>Insert one throwaway row, <code>SELECT</code> it back, <code>UPDATE</code> its status, <code>DELETE</code> it. All four work → the plumbing your whole app stands on is proven, before the app exists.</p>
+    <figure class="shot"><div class="shot-frame">
+      <div class="win-body">
+        <div class="verb-row">
+          <span class="mock-btn primary">INSERT</span><span class="arrow">→</span>
+          <span class="mock-btn">SELECT</span><span class="arrow">→</span>
+          <span class="mock-btn">UPDATE</span><span class="arrow">→</span>
+          <span class="mock-btn hl">DELETE</span><span class="click-tag">← Clean up after yourself</span>
+        </div>
+        <p class="small" style="margin-top:12px">Same four verbs as the playground in section 04 — this time against the real database, with a row labeled <code>TEST-DELETE-ME</code> so it can never be mistaken for client data.</p>
+      </div>
+    </div><figcaption>Illustration: the four-verb proof. The test row is deleted at the end — the table goes back to empty.</figcaption></figure>
+    <details class="drawer"><summary><span class="tag">Code</span> The CRUD test snippet (copyable)</summary><div class="drawer-body">
+      <div class="copy-row"><button class="btn ghost small-btn" data-copy="pgCrudTest" type="button">Copy the test</button></div>
+<pre id="pgCrudTest"><code>source("R/utils_db.R")
+conn &lt;- connect_sio_postgres()
+
+# CREATE — one throwaway row
+DBI::dbExecute(conn,
+  "INSERT INTO proj_name_records (batch_id, uploaded_by)
+   VALUES ($1, $2);",
+  params = list("TEST-DELETE-ME", "your.username"))
+
+# READ — see it come back
+DBI::dbGetQuery(conn,
+  "SELECT id, batch_id, uploaded_by, validated_status
+     FROM proj_name_records WHERE batch_id = $1;",
+  params = list("TEST-DELETE-ME"))
+
+# UPDATE — flip its status, like the Validate button will
+DBI::dbExecute(conn,
+  "UPDATE proj_name_records
+      SET validated_status = TRUE,
+          validated_by = $1, validated_at = NOW()
+    WHERE batch_id = $2;",
+  params = list("your.username", "TEST-DELETE-ME"))
+
+# DELETE — clean up after yourself
+DBI::dbExecute(conn,
+  "DELETE FROM proj_name_records WHERE batch_id = $1;",
+  params = list("TEST-DELETE-ME"))
+
+DBI::dbDisconnect(conn)</code></pre>
+      <p class="small">Run it line by line in the Console and watch each result. <code>$1, $2</code> placeholders = <button class="term" data-term="Parameterized query" data-def="SQL with placeholders ($1, $2); values sent separately, so input can never be mistaken for SQL commands.">parameterized queries</button> — the habit that makes <button class="term" data-term="SQL injection" data-def="Crafted input executed as SQL — e.g. a 'name' that deletes a table. Parameterized queries make it structurally impossible.">SQL injection</button> impossible, from the very first test.</p></div></details>
+  </div></div>
+
+  <div class="wstep"><div class="wnum">9</div><div class="wbody">
+    <h3>Same five variables on Posit Connect</h3>
+    <p>After publishing (section 14, step 9), open the app’s <b>Vars</b> panel on Connect and enter the <b>exact same five names and values</b> as your <code>.Renviron</code>. Restart/republish, then <button class="term" data-term="Smoke test" data-def="Quick shallow check after deployment: page loads, login resolves, database connects.">smoke-test</button> the live app — upload or load a page that reads the database.</p>
+    <figure class="shot"><div class="shot-frame">
+      <div class="win-bar"><span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span><span class="win-url">Posit Connect — Vars</span></div>
+      <div class="win-body">
+        <div class="win-head"><b>Vars</b><span class="small">same names as .Renviron, letter for letter</span></div>
+        <div class="vars-row hl"><code>SIO_PG_HOST</code><span class="masked">••••••••</span></div>
+        <div class="vars-row"><code>SIO_PG_PORT</code><span><b>5432</b></span></div>
+        <div class="vars-row"><code>SIO_PG_DB</code><span class="masked">••••••••</span></div>
+        <div class="vars-row"><code>SIO_PG_USER</code><span class="masked">••••••••</span></div>
+        <div class="vars-row"><code>SIO_PG_TOKEN</code><span class="masked">••••••••</span></div>
+        <p style="margin-top:16px"><span class="mock-btn primary hl">Save + restart app</span><span class="click-tag">← Then smoke-test</span></p>
+      </div>
+    </div><figcaption>Illustration: Connect Vars. Works locally but not live? It’s almost always a missing or misspelled variable here.</figcaption></figure>
+    <p class="small">Token rotated later? Update it in <b>both</b> places — <code>.Renviron</code> and Vars — or one of them silently stops connecting.</p>
+  </div></div>
+
+  <div class="wstep"><div class="wnum">10</div><div class="wbody">
+    <h3>When it won’t connect</h3>
+    <p>Read the error before changing anything — Postgres errors name the problem. The five you’ll actually meet:</p>
+    <details class="drawer"><summary><span class="tag">Trouble</span> Connection errors, symptom → fix</summary><div class="drawer-body">
+      <ul>
+        <li><b>“Connection refused” / timeout</b> — wrong host or port, or you’re not on the right network. Re-check <code>SIO_PG_HOST</code> / <code>5432</code> against step 1; confirm network/VPN access with the DBA.</li>
+        <li><b>“Password authentication failed”</b> — the token is wrong, expired, or has stray spaces/quotes in <code>.Renviron</code>. Re-paste it clean, restart R, retry.</li>
+        <li><b>“SSL required” / “no pg_hba.conf entry … SSL off”</b> — the server demands encryption. Keep <code>sslmode = "require"</code> in <code>connect_sio_postgres()</code> (and SSL mode: Require in PgAdmin).</li>
+        <li><b>“Relation … does not exist”</b> — wrong schema or search path: the table exists, just not where you’re looking. Check the tree in PgAdmin (step 3) and qualify the name: <code>your_schema.proj_name_records</code>.</li>
+        <li><b>“Permission denied”</b> — your account can see the database but lacks grants on the schema/tables. That’s a DBA fix: ask for create + read/write on your project schema (step 1).</li>
+      </ul></div></details>
+  </div></div>
+
+  </div>
+
+  <div class="callout thread"><div class="ct">Database done — now it’s just an app</div>
+    <p>Access → PgAdmin → tables → <code>.Renviron</code> → connect → CRUD proof → Connect Vars. From here, every upload, validation, and dashboard number in this guide has somewhere real to live.</p></div>
+  <p class="small" style="margin-top:24px">Interactive edition of <i>Comprehensive Guide for Publishing LLM-Assisted Applications on ADE Environment</i> (V3), by Kevin Duy. Print from your browser for a PDF — drawers expand, navigation hides.</p>
+</section>
+</main>
+</div>
+
+<div id="tooltip" role="dialog" aria-label="Definition">
+  <button class="tt-close" id="ttClose" aria-label="Close definition">×</button>
+  <div class="tt-title" id="ttTitle"></div><div class="tt-body" id="ttBody"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,c){return (c||document).querySelector(s)};
+var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+/* ---------- collapsible sidebar (remembered) ---------- */
+var toggle=$("#sidebarToggle"),KEY="llm-guide-sidebar-v2";
+function setSidebar(collapsed,save){
+  document.body.classList.toggle("sidebar-collapsed",collapsed);
+  toggle.setAttribute("aria-expanded",String(!collapsed));
+  toggle.setAttribute("aria-label",collapsed?"Show contents sidebar":"Hide contents sidebar");
+  var lbl=$("#sidebarToggleLabel");if(lbl)lbl.textContent=collapsed?"Show contents":"Hide contents";
+  var sb=$("#sidebar");
+  if(collapsed){sb.setAttribute("inert","");sb.setAttribute("aria-hidden","true")}
+  else{sb.removeAttribute("inert");sb.removeAttribute("aria-hidden")}
+  if(save){try{localStorage.setItem(KEY,collapsed?"collapsed":"open")}catch(e){}}
+}
+window.addEventListener("resize",function(){
+  setSidebar(document.body.classList.contains("sidebar-collapsed"),false);
+});
+var saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
+setSidebar(saved?saved==="collapsed":window.innerWidth<=960,false);
+toggle.addEventListener("click",function(){
+  setSidebar(!document.body.classList.contains("sidebar-collapsed"),true);
+});
+$("#scrim").addEventListener("click",function(){setSidebar(true,true)});
+$$("#tocNav a").forEach(function(a){
+  a.addEventListener("click",function(){
+    if(window.innerWidth<=960)setSidebar(true,true);
+  });
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&window.innerWidth<=960&&!document.body.classList.contains("sidebar-collapsed")){
+    setSidebar(true,true);toggle.focus();
+  }
+});
+
+/* ---------- scrollspy ---------- */
+var where=$("#topbarWhere");
+var tocLinks=$$("#tocNav a");
+var spy=new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting){
+      tocLinks.forEach(function(a){
+        var on=a.getAttribute("href")==="#"+e.target.id;
+        a.classList.toggle("active",on);
+        if(on)where.textContent=a.getAttribute("title")||a.textContent.trim();
+      });
+    }
+  });
+},{rootMargin:"-20% 0px -70% 0px"});
+$$("main section, main header").forEach(function(s){if(s.id)spy.observe(s)});
+
+/* ---------- term tooltips ---------- */
+var tip=$("#tooltip"),ttTitle=$("#ttTitle"),ttBody=$("#ttBody"),openTerm=null;
+function closeTip(){tip.classList.remove("show");openTerm=null}
+function showTip(btn){
+  if(openTerm===btn){closeTip();return}
+  openTerm=btn;
+  ttTitle.textContent=btn.getAttribute("data-term");
+  ttBody.textContent=btn.getAttribute("data-def");
+  tip.classList.add("show");
+  var r=btn.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
+  tip.style.left=Math.min(Math.max(16,r.left+r.width/2-tw/2),window.innerWidth-tw-16)+"px";
+  var y=r.bottom+10;
+  if(y+th>window.innerHeight-16)y=Math.max(16,r.top-th-10);
+  tip.style.top=y+"px";
+}
+document.addEventListener("click",function(e){
+  var t=e.target.closest?e.target.closest(".term"):null;
+  if(t){showTip(t);return}
+  if(!tip.contains(e.target))closeTip();
+});
+$("#ttClose").addEventListener("click",closeTip);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeTip()});
+window.addEventListener("scroll",function(){if(openTerm)closeTip()},{passive:true});
+
+/* ---------- copy buttons ---------- */
+$$("[data-copy]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var el=document.getElementById(btn.getAttribute("data-copy")),text=el?el.innerText:"";
+    function done(){var o=btn.textContent;btn.textContent="✓ Copied";setTimeout(function(){btn.textContent=o},1800)}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,done);
+    else{var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(ta);done()}
+  });
+});
+
+/* ---------- prompt anatomy tabs ---------- */
+var promptBlocks=[
+ {name:"1 · Goal",quote:"“A one-stop shop application… to replace a tedious data visualization process.”",
+  body:"<p><b>Job:</b> frame one unified, stateful app — ingestion, validation, visualization connected.</p>",
+  prevents:"Disconnected scripts instead of one app."},
+ {name:"2 · Current Process",quote:"“Downloads Excel, deletes columns, formats it, sends for validation via a ‘Validated’ Y/N column…”",
+  body:"<p><b>Job:</b> hand over domain logic. The model infers:</p><ul><li>Uploads need automated cleaning</li><li>Table needs status, timestamps, batch IDs</li><li>Pivots become dplyr summaries + reactive charts</li></ul>",
+  prevents:"Missing validation flags, half-done transformations."},
+ {name:"3 · Parameters",quote:"“CRUD · R Shiny + custom HTML/CSS/JS · Postgres · Posit Connect · enterprise SMTP template.”",
+  body:"<p><b>Job:</b> hard guardrails per layer. Postgres = persistent multi-user storage, not local files. Connect = <code>session$user</code> + env vars. SMTP template = no unusable Gmail code.</p>",
+  prevents:"Invented packages, local-file bugs, blocked email APIs."},
+ {name:"4 · Deliverable",quote:"“Insert Excel → reformatted into DB → sharable page → user-locked validation → ‘Update Dashboard’.”",
+  body:"<p><b>Job:</b> spell out the state machine. Onboarding modal, validators locked out of upload controls, and the explicit dashboard gate.</p>",
+  prevents:"Unvalidated data in live visuals; missing permissions."},
+ {name:"5 · Prioritization",quote:"“Prioritize fully functional applications. Front-end after.”",
+  body:"<p><b>Job:</b> protect the token budget. Otherwise: hundreds of CSS lines, database logic as <code># TODO</code>.</p>",
+  prevents:"Pretty shell, hollow core."},
+ {name:"6 · Modularization",quote:"“Ensure modularization, send the folder structure, employ good coding practices.”",
+  body:"<p><b>Job:</b> force modules (<code>NS()</code>, <code>moduleServer()</code>), helpers (<code>utils_db.R</code>, <code>utils_smtp.R</code>), defensive checks (<code>req()</code>, <code>validate()</code>, <code>tryCatch()</code>).</p>",
+  prevents:"1,000-line app.R spaghetti."},
+ {name:"7 · Walkthrough",quote:"“Explain how to use it, the code structure, and the packages.”",
+  body:"<p><b>Job:</b> no black box. Documented dependencies + data flow feed peer review and the user guide.</p>",
+  prevents:"Undocumented deps, mystery reactive wiring."}
+];
+var pTabs=$("#promptTabs"),pPanel=$("#promptPanel");
+promptBlocks.forEach(function(b,i){
+  var btn=document.createElement("button");
+  btn.type="button";btn.textContent=b.name;btn.setAttribute("role","tab");
+  if(i===0)btn.className="on";
+  btn.addEventListener("click",function(){
+    $$("button",pTabs).forEach(function(x){x.classList.remove("on")});
+    btn.classList.add("on");renderPrompt(i);
+  });
+  pTabs.appendChild(btn);
+});
+function renderPrompt(i){
+  var b=promptBlocks[i];
+  pPanel.innerHTML="<blockquote>"+b.quote+"</blockquote>"+b.body+'<div class="prevents"><b>Prevents:</b> '+b.prevents+"</div>";
+}
+renderPrompt(0);
+
+/* ---------- CRUD playground ---------- */
+var seed=[
+ {id:1041,division:"Operations",metric:"Reports filed",value:128,status:"Validated"},
+ {id:1042,division:"Logistics",metric:"Shipments tracked",value:64,status:"Unvalidated"},
+ {id:1043,division:"Intelligence",metric:"Briefs delivered",value:17,status:"Unvalidated"},
+ {id:1044,division:"Support",metric:"Tickets closed",value:203,status:"Validated"}
+];
+var records=seed.slice(),nextId=1045,confirmId=null;
+var playBody=$("#playBody"),sqlLog=$("#sqlLog"),searchEl=$("#fSearch");
+function log(sql,plain){
+  var d=document.createElement("div");
+  d.innerHTML=esc(sql)+'<div class="plain">↳ '+esc(plain)+"</div>";
+  sqlLog.appendChild(d);sqlLog.scrollTop=sqlLog.scrollHeight;
+}
+function renderPlay(){
+  var q=searchEl.value.trim().toLowerCase();
+  var rows=records.filter(function(r){return !q||(r.division+" "+r.metric+" "+r.status+" "+r.id).toLowerCase().indexOf(q)>-1});
+  if(!rows.length){playBody.innerHTML='<tr class="empty-row"><td colspan="6">Zero rows. A normal answer, not an error.</td></tr>';return}
+  playBody.innerHTML=rows.map(function(r){
+    var badge=r.status==="Validated"?'<span class="badge green">Validated</span>':'<span class="badge amber">Unvalidated</span>';
+    var v=r.status==="Validated"
+      ?'<button class="row-btn" data-act="unvalidate" data-id="'+r.id+'" type="button">↩ Unvalidate</button>'
+      :'<button class="row-btn validate" data-act="validate" data-id="'+r.id+'" type="button">✓ Validate</button>';
+    var d=confirmId===r.id
+      ?'<button class="row-btn confirm" data-act="delete-confirm" data-id="'+r.id+'" type="button">Really delete?</button>'
+      :'<button class="row-btn delete" data-act="delete" data-id="'+r.id+'" type="button">Delete</button>';
+    return "<tr><td><code>"+r.id+"</code></td><td>"+esc(r.division)+"</td><td>"+esc(r.metric)+"</td><td>"+r.value+"</td><td>"+badge+"</td><td>"+v+d+"</td></tr>";
+  }).join("");
+}
+renderPlay();
+log("SELECT * FROM proj_name_records ORDER BY batch_id;","Read — every screen starts as a SELECT.");
+$("#addForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var div=$("#fDivision").value,metric=$("#fMetric").value.trim(),val=parseInt($("#fValue").value,10);
+  if(!metric||isNaN(val))return;
+  var rec={id:nextId++,division:div,metric:metric,value:val,status:"Unvalidated"};
+  records.push(rec);confirmId=null;renderPlay();
+  log("INSERT INTO proj_name_records (division, metric, metric_value, validated_status) VALUES ($1,$2,$3,'Unvalidated'); -- '"+div+"','"+metric+"',"+val,
+      "Create — batch "+rec.id+", born Unvalidated. Not on the dashboard yet.");
+  $("#fMetric").value="";$("#fValue").value="";
+});
+var searchTimer=null;
+searchEl.addEventListener("input",function(){
+  renderPlay();clearTimeout(searchTimer);
+  searchTimer=setTimeout(function(){
+    var q=searchEl.value.trim();
+    if(q)log("SELECT * FROM proj_name_records WHERE division ILIKE $1 OR metric ILIKE $1 OR validated_status ILIKE $1; -- '%"+q+"%'",
+      "Read with a filter — searching never changes data.");
+  },700);
+});
+playBody.addEventListener("click",function(e){
+  var btn=e.target.closest?e.target.closest("button[data-act]"):null;
+  if(!btn)return;
+  var id=parseInt(btn.getAttribute("data-id"),10),act=btn.getAttribute("data-act");
+  var rec=records.filter(function(r){return r.id===id})[0];
+  if(act==="validate"||act==="unvalidate"){
+    var to=act==="validate"?"Validated":"Unvalidated";
+    if(rec)rec.status=to;
+    confirmId=null;renderPlay();
+    log("UPDATE proj_name_records SET validated_status=$1, validated_by=$2, validated_at=NOW() WHERE batch_id=$3; -- '"+to+"', session$user, "+id,
+        "Update — WHERE aims at one row. Forget it and you update every row. Do that in staging, once.");
+  }else if(act==="delete"){confirmId=id;renderPlay()}
+  else if(act==="delete-confirm"){
+    records=records.filter(function(r){return r.id!==id});
+    confirmId=null;renderPlay();
+    log("DELETE FROM proj_name_records WHERE batch_id=$1; -- "+id,
+        "Delete — gone. In production: admin-only, often soft-delete so history survives.");
+  }
+});
+$("#playReset").addEventListener("click",function(){
+  records=seed.slice();nextId=1045;confirmId=null;searchEl.value="";renderPlay();
+  log("— reset to seed data (your _dev table, in real life) —","Staging resets are free. Production is not.");
+});
+
+/* ---------- state-machine stepper ---------- */
+var steps=[
+ {cap:"<b>1 · Upload.</b> File checks run immediately — extension, sheet, required columns. Nothing stored yet.",
+  html:'<div class="status-banner grey">Status: No batch staged yet</div><p><b>metrics_export.xlsx</b> · columns <code>record_id, division, metric_value, report_date</code> ✓</p><p class="small">Wrong file → clear message now, not a crash later.</p>'},
+ {cap:"<b>2 · Clean + stage (Create).</b> tidyverse strips junk, fixes types, inserts a batch: who, when, Unvalidated.",
+  html:'<div class="status-banner amber">Status: Unvalidated · Updated today, 09:14</div><table class="mock-table"><tr><th>Division</th><th>Metric</th><th>Value</th><th>Status</th></tr><tr><td>Operations</td><td>Reports filed</td><td>128</td><td><span class="badge amber">Unvalidated</span></td></tr><tr><td>Logistics</td><td>Shipments tracked</td><td>64</td><td><span class="badge amber">Unvalidated</span></td></tr></table>'},
+ {cap:"<b>3 · Submit for validation.</b> One click, SMTP email out. The link opens only the validator page.",
+  html:'<div class="status-banner amber">Status: Unvalidated · awaiting validation</div><div class="email-toast"><div><b>Email — to: Validation team</b><br>“Batch 1045 is ready for review.” Link = user-locked page only.</div></div>'},
+ {cap:"<b>4 · Validator approves (Update).</b> One parameterized UPDATE: status, approver, timestamp. Email back.",
+  html:'<div class="status-banner green">Status: Validated · by validator · just now</div><table class="mock-table"><tr><th>Division</th><th>Metric</th><th>Value</th><th>Status</th></tr><tr><td>Operations</td><td>Reports filed</td><td>128</td><td><span class="badge green">Validated</span></td></tr><tr><td>Logistics</td><td>Shipments tracked</td><td>64</td><td><span class="badge green">Validated</span></td></tr></table><div class="email-toast"><div><b>Email — to: Submitter</b><br>“Validated. Dashboard ready to update.”</div></div>'},
+ {cap:"<b>5 · Update Dashboard (the gate).</b> Charts did <i>not</i> change alone. A human decides this data is fit to brief.",
+  html:'<div class="status-banner green">Status: Validated as of today, 10:02</div><p>Dashboard still shows last week’s numbers…</p><button class="btn" type="button" id="mockUpdate">Update Dashboard</button><p class="small">In the real app: bindEvent() — chart queries run now, only now.</p>'},
+ {cap:"<b>6 · Live visuals (Read).</b> Charts re-query validated data only, under a banner leadership can trust.",
+  html:'<div class="status-banner green">Status: Validated as of today, 10:02</div><table class="mock-table"><tr><th>Division</th><th>Metric</th><th>Value</th><th>Status</th></tr><tr><td>Operations</td><td>Reports filed</td><td>128</td><td><span class="badge green">Validated</span></td></tr><tr><td>Logistics</td><td>Shipments tracked</td><td>64</td><td><span class="badge green">Validated</span></td></tr><tr><td>Intelligence</td><td>Briefs delivered</td><td>17</td><td><span class="badge green">Validated</span></td></tr><tr><td>Support</td><td>Tickets closed</td><td>203</td><td><span class="badge green">Validated</span></td></tr></table><p class="small">Only validated rows reach this table — the dashboard query filters on status.</p>'}
+];
+var stepIdx=0,mockBody=$("#mockBody"),stepCaption=$("#stepCaption"),stepDots=$("#stepDots");
+steps.forEach(function(_,i){
+  var b=document.createElement("button");b.type="button";b.textContent=i+1;
+  b.setAttribute("aria-label","Go to step "+(i+1));
+  b.addEventListener("click",function(){goStep(i)});
+  stepDots.appendChild(b);
+});
+function goStep(i){
+  stepIdx=Math.max(0,Math.min(steps.length-1,i));
+  mockBody.innerHTML=steps[stepIdx].html;
+  stepCaption.innerHTML=steps[stepIdx].cap;
+  $$("button",stepDots).forEach(function(b,j){b.classList.toggle("on",j===stepIdx)});
+  $("#stepBack").disabled=stepIdx===0;
+  $("#stepNext").disabled=stepIdx===steps.length-1;
+  $("#stepNext").textContent=stepIdx===steps.length-1?"✓ Journey complete":"Next step →";
+  var mu=$("#mockUpdate");
+  if(mu)mu.addEventListener("click",function(){goStep(stepIdx+1)});
+}
+$("#stepBack").addEventListener("click",function(){goStep(stepIdx-1)});
+$("#stepNext").addEventListener("click",function(){goStep(stepIdx+1)});
+goStep(0);
+
+/* ---------- monolith vs modular ---------- */
+var monoContent={
+ mono:"<h3 style='margin-top:0'>One app.R, 4,000+ lines</h3><ul><li>Dashboard bug? Scroll past all the upload code.</li><li>Pasting it into the LLM burns tokens, invites stray edits.</li><li>Peer review = archaeology. No parallel work.</li><li>Every fix risks a feature you weren’t touching.</li></ul>",
+ mod:"<h3 style='margin-top:0'>One file per feature</h3><p><code>mod_upload.R</code> · <code>mod_validation.R</code> · <code>mod_dashboard.R</code> · <code>utils_db.R</code> · <code>utils_smtp.R</code></p><ul><li>Fix the dashboard: open one file.</li><li>Prompt surgically: one module + schema.</li><li>Reviewers read a feature at a time.</li><li><code>ui.R</code>/<code>server.R</code> stay thin routers.</li></ul>"
+};
+var monoPanel=$("#monoPanel");monoPanel.innerHTML=monoContent.mono;
+$$("#monoTabs button").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    $$("#monoTabs button").forEach(function(x){x.classList.remove("on")});
+    btn.classList.add("on");monoPanel.innerHTML=monoContent[btn.getAttribute("data-mono")];
+  });
+});
+
+/* ---------- folder explorer ---------- */
+var files=[
+ {path:"global.R",role:"Global config",body:"Runs <b>once at startup</b>. Packages + shared constants (APP_TITLE, REQUIRED_EXCEL_COLS).",never:"User-specific state — everyone shares this."},
+ {path:"ui.R",role:"Front-end shell",body:"Page layout. Drops each module’s UI into its tab, loads CSS/JS.",never:"Widget piles or SQL."},
+ {path:"server.R",role:"Orchestrator",body:"Opens/closes the DB connection, wires modules: upload → validation → dashboard.",never:"Feature logic. That lives in modules."},
+ {path:"R/mod_upload.R",role:"Feature module",body:"Excel upload + tidyverse cleaning → staged rows in Postgres.",never:"Chart code or email templates."},
+ {path:"R/mod_validation.R",role:"Feature module",body:"User-locked validator screen: approve / flag / reject + return email. Guarded by req(weight >= 3).",never:"Upload controls. Validators never reach them."},
+ {path:"R/mod_dashboard.R",role:"Feature module",body:"Executive visuals. Re-queries only on approval + “Update Dashboard”.",never:"Unvalidated data. Ever."},
+ {path:"R/utils_db.R",role:"Helper — database",body:"Connection + every query as named, parameterized functions. One auditable place.",never:"Hardcoded hosts/tokens. Sys.getenv() only."},
+ {path:"R/utils_smtp.R",role:"Helper — email",body:"Enterprise SMTP wrappers: validation, approval, access requests.",never:"Gmail/SendGrid code the environment blocks."},
+ {path:"www/styles.css",role:"Static asset",body:"Design tokens: navy/slate, badge colors, spacing.",never:"Layout structure — that’s bslib."},
+ {path:"www/script.js",role:"Static asset",body:"Browser handlers, e.g. disabling Submit mid-write.",never:"Business logic or permission checks. Browser = untrusted."},
+ {path:"www/logo.png",role:"Static asset",body:"Client’s official navbar logo.",never:"A stretched substitute. Leadership notices."},
+ {path:"www/header.png",role:"Static asset",body:"Browser tab icon. Makes the tab look official.",never:"Default Shiny icon in production."}
+];
+var tree=$("#fileTree"),filePanel=$("#filePanel");
+tree.innerHTML='<div class="root">proj_name/</div>';
+files.forEach(function(f,i){
+  var b=document.createElement("button");
+  b.type="button";b.setAttribute("role","option");
+  var name=f.path.replace(/^R\//,"").replace(/^www\//,"");
+  b.textContent=(f.path.indexOf("/")>-1?"│   ":"├─ ")+name;
+  if(f.path==="R/mod_upload.R")b.textContent="├─ R/  →  mod_upload.R";
+  if(f.path==="www/styles.css")b.textContent="└─ www/  →  styles.css";
+  b.addEventListener("click",function(){
+    $$("button",tree).forEach(function(x){x.classList.remove("on")});
+    b.classList.add("on");renderFile(i);
+  });
+  tree.appendChild(b);
+});
+function renderFile(i){
+  var f=files[i];
+  filePanel.innerHTML='<div class="role">'+esc(f.role)+'</div><h4>'+esc(f.path)+'</h4><p>'+f.body+'</p><p class="never">Never put here: '+esc(f.never)+'</p>';
+}
+$$("button",tree)[0].classList.add("on");renderFile(0);
+
+/* ---------- role ladder ---------- */
+var roles=[
+ {w:1,name:"Viewer",desc:"Read-only dashboards"},
+ {w:2,name:"Submitter",desc:"Upload + stage data"},
+ {w:3,name:"Validator",desc:"Approve / flag / reject"},
+ {w:4,name:"Admin",desc:"Full CRUD + users"}
+];
+var actions=[
+ {label:"View validated dashboard",min:1},
+ {label:"Upload Excel + auto-clean",min:2},
+ {label:"Submit for validation",min:2},
+ {label:"Open validation page",min:3},
+ {label:"Approve / flag / reject",min:3},
+ {label:"Manual overrides + deletes",min:4},
+ {label:"Approve users, set weights",min:4}
+];
+var ladder=$("#roleLadder"),matrix=$("#roleMatrix"),roleCode=$("#roleCode");
+roles.forEach(function(r,i){
+  var b=document.createElement("button");
+  b.type="button";b.setAttribute("role","tab");
+  b.innerHTML='<span class="w">WEIGHT '+r.w+'</span><b>'+esc(r.name)+'</b><span class="d">'+esc(r.desc)+'</span>';
+  if(i===2)b.className="on";
+  b.addEventListener("click",function(){
+    $$("button",ladder).forEach(function(x){x.classList.remove("on")});
+    b.classList.add("on");renderRole(r);
+  });
+  ladder.appendChild(b);
+});
+function renderRole(r){
+  var html="<tr><th>Action</th><th>"+esc(r.name)+" ("+r.w+")</th></tr>";
+  actions.forEach(function(a){
+    var ok=r.w>=a.min;
+    html+="<tr><td>"+esc(a.label)+'</td><td class="verdict '+(ok?"yes":"no")+'">'+(ok?"✓ Allowed":"Needs weight "+a.min)+"</td></tr>";
+  });
+  matrix.innerHTML=html;
+  roleCode.innerHTML="One line in server code — higher weights pass automatically:<br><code>req(user_role_weight() &gt;= 3)</code> <span class='small'>A "+esc(r.name)+" ("+r.w+") "+(r.w>=3?"<b>passes</b>.":"<b>is stopped here</b>, console tricks included.")+"</span>";
+}
+renderRole(roles[2]);
+
+/* ---------- glossary ---------- */
+var glossary=[
+ ["CRUD","Data","Create, Read, Update, Delete = INSERT, SELECT, UPDATE, DELETE."],
+ ["Postgres","Data","Where persistent data lives. Shared, survives restarts. Not a CSV."],
+ ["PgAdmin","Data","Window into Postgres: browse tables, run CREATE/ALTER, inspect rows."],
+ ["Schema","Data","Container grouping a project's tables — also a table's shape. Context decides."],
+ ["Primary key","Data","Column uniquely identifying each row. Aims UPDATE/DELETE at one record."],
+ ["Parameterized query","Data","SQL with $1/$2 placeholders; values travel separately. Kills SQL injection."],
+ ["SQL injection","Security","Crafted input executed as SQL. Parameterized queries make it impossible."],
+ ["ETL / wrangling","Data","Extract from Excel, transform with tidyverse, load into Postgres."],
+ ["Audit columns","Data","uploaded_by, ingested_at, validated_by… — who did what, when."],
+ ["R Shiny","App","Turns R code into a web app: ui.R (seen) + server.R (engine)."],
+ ["bslib","App","Layout toolkit: page_navbar(), card(), value_box(). Structure first."],
+ ["tidyverse","App","dplyr/tidyr/readxl: cleaning + aggregating. Pivots, as code."],
+ ["Module (NS / moduleServer)","App","Self-contained feature, own UI+server. Opposite of a 4,000-line app.R."],
+ ["Reactive value","App","Shiny watches it; change → dependents re-run. bindEvent() tames it."],
+ ["Modal","App","Overlay dialog dealt with first: welcome, Request Access."],
+ ["Design tokens","App","Named design decisions in CSS, referenced everywhere."],
+ ["Context","LLM","What the model knows this chat. The memory you hand it. Context is king."],
+ ["Token budget","LLM","Per-response limit. Spend on DB logic, not decorative CSS."],
+ ["Hallucination","LLM","Confidently inventing packages/APIs. Prompt parameters are the fence."],
+ ["Prompt engineering","LLM","Crafting instructions like ML features: constraints, audits, structure."],
+ ["Markdown prompt","LLM","Re-feed prompts as Markdown: rules/context/examples stay separated."],
+ ["Scope creep","Process","Project quietly outgrowing the agreement. Written scope stops it."],
+ ["Wireframe","Process","Rough screen sketch agreed before code. Cheap to argue over."],
+ ["MVP / IOC","Process","Smallest useful version / officially live for real work."],
+ ["Staging vs. production","Process","Rehearsal (safe to break) vs. the real service."],
+ ["Smoke test","Process","Post-deploy sanity: loads, login resolves, DB connects."],
+ ["SOP","Process","Written step-by-step so anyone runs it the same way."],
+ ["RBAC","Security","Permissions on weighted roles; checks are req(weight >= n)."],
+ ["session$user","Security","Authenticated identity from Posit Connect. Look up their role."],
+ ["Environment variables","Security","Secrets outside code: .Renviron locally, Connect Vars in prod."],
+ ["SMTP","App","Email standard. Enterprise template only — no Gmail/SendGrid."],
+ ["2FA / OTP","Security","6-digit emailed code, short expiry, gates sensitive workflows."],
+ ["PII","Security","Personally Identifiable Information. Surface it in discovery."],
+ ["State machine","App","One named state at a time; defined clicks move it. No leaks past gates."]
+];
+var glossGrid=$("#glossGrid"),glossSearch=$("#glossSearch"),glossCat=$("#glossCat"),glossCount=$("#glossCount");
+glossary.forEach(function(g){
+  var d=document.createElement("div");
+  d.className="gloss-item";d.setAttribute("data-cat",g[1]);
+  d.setAttribute("data-text",(g[0]+" "+g[2]).toLowerCase());
+  d.innerHTML='<span class="cat">'+esc(g[1])+'</span><h4>'+esc(g[0])+'</h4><p>'+esc(g[2])+'</p>';
+  glossGrid.appendChild(d);
+});
+function filterGloss(){
+  var q=glossSearch.value.trim().toLowerCase(),cat=glossCat.value,shown=0;
+  $$(".gloss-item",glossGrid).forEach(function(el){
+    var ok=(cat==="all"||el.getAttribute("data-cat")===cat)&&(!q||el.getAttribute("data-text").indexOf(q)>-1);
+    el.hidden=!ok;if(ok)shown++;
+  });
+  glossCount.textContent=shown+" of "+glossary.length+" terms"+(shown===0?" — try a shorter search.":"");
+}
+glossSearch.addEventListener("input",filterGloss);
+glossCat.addEventListener("change",filterGloss);
+filterGloss();
+
+/* ---------- print: open drawers ---------- */
+var printOpened=[];
+window.addEventListener("beforeprint",function(){
+  printOpened=$$("details.drawer:not([open])");
+  printOpened.forEach(function(d){d.open=true});
+});
+window.addEventListener("afterprint",function(){
+  printOpened.forEach(function(d){d.open=false});printOpened=[];
+});
+})();
+</script>
+</body>
+</html>
